@@ -1,0 +1,14 @@
+{
+  "identities": [
+    {
+      "name": "moviecatalogue",
+      "credentials": [
+        {
+          "accessKey": "moviecatalogue",
+          "secretKey": "moviecatalogue-secret"
+        }
+      ],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

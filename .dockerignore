@@ -1,0 +1,30 @@
+
+# Git
+.git/
+.gitignore
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Java / Maven
+**/target/
+
+# Node / Svelte
+**/node_modules/
+**/.svelte-kit/
+**/dist/
+**/coverage/
+
+# IDEs
+.idea/
+.vscode/
+
+# Logs and temporary files
+**/*.log
+**/tmp/
+**/.DS_Store
+
+# Local data
+**/data/
