@@ -41,12 +41,13 @@ services:
       - "8888:8888"   # filer UI (lets you browse uploaded files)
     volumes:
       - seaweedfs-data:/data
-      - ./docker/seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
+      - ./infra/seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
     healthcheck:
-      test: ["CMD-SHELL", "wget -q --spider http://localhost:8888/ || exit 1"]
+      test: ["CMD-SHELL", "wget -q --spider http://$$(hostname -i):8888/ || exit 1"]
       interval: 5s
       timeout: 3s
       retries: 20
+      start_period: 15s
 
   # One-shot job: creates the bucket, then exits.
   seaweedfs-init:
