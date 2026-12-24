@@ -1,3 +1,22 @@
 spring:
   application:
     name: media-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/media
+    username: media_user
+    password: media_password
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  grpc:
+    server:
+      port: 9092
+
+moviecatalogue:
+  s3:
+    endpoint: http://localhost:8333
+    public-endpoint: http://localhost:8333   
+    region: us-east-1                        
+    access-key: moviecatalogue
+    secret-key: moviecatalogue-secret
+    bucket: movie-artwork
