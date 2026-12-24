@@ -1,0 +1,47 @@
+# Movie Catalogue
+In this coding assignment, I am using seaweedfs as my s3 storage bucket for storing image files, postgres for my db. 
+
+For backend I plan to develop a gateway, catalogue-service to handle movie details, media-service to handle all uploads and downloads of images. 
+
+For frontend I plan to develop a single SPA app. For larger apps with more integration points and features, I might consider microfrontend architecture using module federation.
+
+For this project I do not plan to implement any user access management as of now due to time considerations. But I would have used something like keycloak to be my identity broker and integrate with external OAuth 2.0 or OIDC identity providers such as Google.
+
+## DB Schema
+I have designed the db based on the following design rules:
+1) A movie can only have 1 artwork 
+2) A movie can have multiple genres
+3) A movie can have multiple credits (persons with different roles)
+4) A person can have different roles in different movies
+5) The movie_art_id in movie table is not a foreign key, it is simply the id to retrieve the file from seaweedfs s3 storage
+
+
+## Pages
+In this section I have listed down the UI pages that I plan to develop with their respective functionalities
+
+
+#### Landing Page
+This will be the landing page that shows all the latest airing movies in a carousel, followed by a movies listing that allows users to sort and filter through all movies. 
+
+Search:
+1) Title
+2) Casts (search by person's name)
+
+Sorts:
+1) Release Date
+2) Title
+3) Date Added (created_at)
+
+Filters:
+1) Movie Genre
+2) Movie Status (airing/cancelled/etc)
+
+
+#### Create/Update Movie Page
+This will allow users to create/update movies in the listing. Users will also be able to upload an image for the movie. To simplify things, I am designing it to allow 1 movie to have 1 image tied to it. The user can add persons into the movie and assign a role(actor/actress/director/writer/producer).
+
+For editing of existing movies, a delete button will also be available to delete the listing.
+
+
+#### Create/Update Person Page
+This will allow users to create/update a person to be credited into a movie later on.
