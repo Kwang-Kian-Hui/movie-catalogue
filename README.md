@@ -20,7 +20,7 @@ I have designed the db based on the following design rules:
 In this section I have listed down the UI pages that I plan to develop with their respective functionalities
 
 
-#### Landing Page
+#### Movie Listings (Landing Page)
 This will be the landing page that shows all the latest airing movies in a carousel, followed by a movies listing that allows users to sort and filter through all movies. 
 
 Search:
@@ -45,3 +45,14 @@ For editing of existing movies, a delete button will also be available to delete
 
 #### Create/Update Person Page
 This will allow users to create/update a person to be credited into a movie later on.
+
+
+#### Cast and Creators Listings
+This will allow users to browser and search for their favourite casts and creators. 
+
+Search:
+1) Name 
+
+Sorts:
+1) Name
+2) Birth date
