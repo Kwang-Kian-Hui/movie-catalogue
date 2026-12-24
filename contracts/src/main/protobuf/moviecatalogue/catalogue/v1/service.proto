@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package moviecatalogue.catalogue.v1;
+
+import "moviecatalogue/catalogue/v1/movie.proto";
+import "moviecatalogue/catalogue/v1/movie_credit.proto";
+import "moviecatalogue/catalogue/v1/person.proto";
+
+option java_multiple_files = true;
+option java_package = "com.moviecatalogue.catalogue.v1";
+
+service MovieService {
+  rpc CreateMovie(CreateMovieRequest) returns (CreateMovieResponse);
+  rpc GetMovie(GetMovieRequest) returns (GetMovieResponse);
+  rpc ListMovies(ListMoviesRequest) returns (ListMoviesResponse);
+  rpc UpdateMovie(UpdateMovieRequest) returns (UpdateMovieResponse);
+  // Also deletes the movie's credits.
+  rpc DeleteMovie(DeleteMovieRequest) returns (DeleteMovieResponse);
+  // The fixed list of genres, for the movie form and for filtering.
+  rpc ListGenres(ListGenresRequest) returns (ListGenresResponse);
+}
+
+service PersonService {
+  rpc CreatePerson(CreatePersonRequest) returns (CreatePersonResponse);
+  rpc GetPerson(GetPersonRequest) returns (GetPersonResponse);
+  rpc ListPeople(ListPeopleRequest) returns (ListPeopleResponse);
+  rpc UpdatePerson(UpdatePersonRequest) returns (UpdatePersonResponse);
+  rpc DeletePerson(DeletePersonRequest) returns (DeletePersonResponse);
+}
+
+service MovieCreditService {
+  rpc AddMovieCredit(AddMovieCreditRequest) returns (AddMovieCreditResponse);
+  rpc UpdateMovieCredit(UpdateMovieCreditRequest) returns (UpdateMovieCreditResponse);
+  rpc DeleteMovieCredit(DeleteMovieCreditRequest) returns (DeleteMovieCreditResponse);
+  rpc ListMovieCredits(ListMovieCreditsRequest) returns (ListMovieCreditsResponse);
+  rpc ListPersonCredits(ListPersonCreditsRequest) returns (ListPersonCreditsResponse);
+}
+
+service SearchService {
+  rpc Search(SearchRequest) returns (SearchResponse);
+}
+
+message SearchRequest {
+  string query = 1;
+  int32 limit = 2;
+}
+
+message SearchResponse {
+  repeated Movie movies = 1;
+  repeated Person people = 2;
+}

@@ -1,0 +1,105 @@
+syntax = "proto3";
+
+package moviecatalogue.catalogue.v1;
+
+import "google/protobuf/timestamp.proto";
+import "moviecatalogue/catalogue/v1/common.proto";
+
+option java_multiple_files = true;
+option java_package = "com.moviecatalogue.catalogue.v1";
+
+enum MovieStatus {
+  MOVIE_STATUS_UNSPECIFIED = 0;
+  MOVIE_STATUS_COMING_SOON = 1;
+  MOVIE_STATUS_AIRING = 2;
+  MOVIE_STATUS_CANCELLED = 3;
+  MOVIE_STATUS_ENDED = 4;
+}
+
+enum MovieSortField {
+  MOVIE_SORT_FIELD_RELEASE_DATE = 0;
+  MOVIE_SORT_FIELD_TITLE = 1;
+  MOVIE_SORT_FIELD_CREATED_AT = 2;
+}
+
+message Genre {
+  string id = 1;
+  string name = 2;
+}
+
+message Movie {
+  string id = 1;
+  string title = 2;
+  optional string description = 3;
+  MovieStatus status = 4;
+  optional int32 duration_minutes = 5;
+  optional string movie_art_id = 6;
+  optional string release_date = 7;
+  repeated Genre genres = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+}
+
+message CreateMovieRequest {
+  string title = 1;
+  optional string description = 2;
+  MovieStatus status = 3;
+  optional int32 duration_minutes = 4;
+  optional string movie_art_id = 5;
+  optional string release_date = 6;
+  repeated string genre_ids = 7;
+}
+
+message CreateMovieResponse {
+  Movie movie = 1;
+}
+
+message GetMovieRequest {
+  string id = 1;
+}
+
+message GetMovieResponse {
+  Movie movie = 1;
+}
+
+message ListMoviesRequest {
+  PageRequest page = 1;
+  MovieSortField sort_field = 2;
+  SortDirection sort_direction = 3;
+  optional string genre_id = 4;
+  optional MovieStatus status = 5;
+}
+
+message ListMoviesResponse {
+  repeated Movie movies = 1;
+  PageInfo page_info = 2;
+}
+
+message UpdateMovieRequest {
+  string id = 1;
+  string title = 2;
+  optional string description = 3;
+  MovieStatus status = 4;
+  optional int32 duration_minutes = 5;
+  optional string movie_art_id = 6;
+  optional string release_date = 7;
+  repeated string genre_ids = 8;
+}
+
+message UpdateMovieResponse {
+  Movie movie = 1;
+}
+
+message DeleteMovieRequest {
+  string id = 1;
+}
+
+message DeleteMovieResponse {
+  optional string movie_art_id = 1; // allows deletion of art for deleted movie
+}
+
+message ListGenresRequest {}
+
+message ListGenresResponse {
+  repeated Genre genres = 1;
+}

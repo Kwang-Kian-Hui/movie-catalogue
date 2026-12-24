@@ -1,0 +1,48 @@
+syntax = "proto3";
+
+package moviecatalogue.media.v1;
+
+option java_multiple_files = true;
+option java_package = "com.moviecatalogue.media.v1";
+
+service MediaService {
+  rpc CreateMovieArtUploadUrl(CreateMovieArtUploadUrlRequest) returns (CreateMovieArtUploadUrlResponse);
+  rpc ConfirmMovieArtUpload(ConfirmMovieArtUploadRequest) returns (ConfirmMovieArtUploadResponse);
+  rpc GetMovieArtDownloadUrl(GetMovieArtDownloadUrlRequest) returns (GetMovieArtDownloadUrlResponse);
+  rpc DeleteMovieArt(DeleteMovieArtRequest) returns (DeleteMovieArtResponse);
+}
+
+message CreateMovieArtUploadUrlRequest {
+  string content_type = 1;
+}
+
+message CreateMovieArtUploadUrlResponse {
+  string movie_art_id = 1;
+  string upload_url = 2;
+  int32 expires_in_seconds = 3;
+}
+
+message ConfirmMovieArtUploadRequest {
+  string movie_art_id = 1;
+}
+
+message ConfirmMovieArtUploadResponse {
+  string movie_art_id = 1;
+  string content_type = 2;
+  int64 size_bytes = 3;
+}
+
+message GetMovieArtDownloadUrlRequest {
+  string movie_art_id = 1;
+}
+
+message GetMovieArtDownloadUrlResponse {
+  string url = 1;
+  int32 expires_in_seconds = 2;
+}
+
+message DeleteMovieArtRequest {
+  string movie_art_id = 1;
+}
+
+message DeleteMovieArtResponse {}

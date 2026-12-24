@@ -1,0 +1,64 @@
+syntax = "proto3";
+
+package moviecatalogue.catalogue.v1;
+
+import "moviecatalogue/catalogue/v1/common.proto";
+import "moviecatalogue/catalogue/v1/movie.proto";
+import "moviecatalogue/catalogue/v1/person.proto";
+
+option java_multiple_files = true;
+option java_package = "com.moviecatalogue.catalogue.v1";
+
+message MovieCredit {
+  string id = 1;
+  string movie_id = 2;
+  string person_id = 3;
+  MovieCreditRole role = 4;
+  optional string character_name = 5;
+  Person person = 6;
+  Movie movie = 7;
+}
+
+message AddMovieCreditRequest {
+  string movie_id = 1;
+  string person_id = 2;
+  MovieCreditRole role = 3;
+  optional string character_name = 4;
+}
+
+message AddMovieCreditResponse {
+  MovieCredit credit = 1;
+}
+
+message UpdateMovieCreditRequest {
+  string id = 1;
+  MovieCreditRole role = 2;
+  optional string character_name = 3;
+}
+
+message UpdateMovieCreditResponse {
+  MovieCredit credit = 1;
+}
+
+message ListMovieCreditsRequest {
+  string movie_id = 1;
+  optional MovieCreditRole role = 2;
+}
+
+message ListMovieCreditsResponse {
+  repeated MovieCredit credits = 1;
+}
+
+message ListPersonCreditsRequest {
+  string person_id = 1;
+}
+
+message ListPersonCreditsResponse {
+  repeated MovieCredit credits = 1;
+}
+
+message DeleteMovieCreditRequest {
+  string id = 1;
+}
+
+message DeleteMovieCreditResponse {}
