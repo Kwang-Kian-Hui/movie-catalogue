@@ -7,6 +7,8 @@ import com.moviecatalogue.media.v1.CreateMovieArtUploadUrlRequest
 import com.moviecatalogue.media.v1.CreateMovieArtUploadUrlResponse
 import com.moviecatalogue.media.v1.ConfirmMovieArtUploadRequest
 import com.moviecatalogue.media.v1.ConfirmMovieArtUploadResponse
+import com.moviecatalogue.media.v1.DeleteMovieArtRequest
+import com.moviecatalogue.media.v1.DeleteMovieArtResponse
 import com.moviecatalogue.media.v1.MediaServiceGrpc
 import io.grpc.Status
 import io.grpc.stub.StreamObserver
@@ -56,5 +58,13 @@ class MediaGrpcService(
             .setContentType(art.contentType)
             .setSizeBytes(art.sizeBytes)
             .build()
+    }
+    
+    override fun deleteMovieArt(
+        request: DeleteMovieArtRequest,
+        observer: StreamObserver<DeleteMovieArtResponse>,
+    ) = reply(observer) {
+        service.deleteArt(request.movieArtId)
+        DeleteMovieArtResponse.getDefaultInstance()
     }
 }

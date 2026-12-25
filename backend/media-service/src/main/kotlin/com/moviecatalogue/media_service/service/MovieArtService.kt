@@ -53,6 +53,16 @@ class MovieArtService(private val storage: MovieArtStorage) {
         return ConfirmedArt(movieArtId, stored.contentType, stored.sizeBytes)
     }
 
+    fun deleteArt(movieArtId: String) {
+        if(!SAFE_CHARACTERS_FOR_ID.matches(movieArtId)) {
+            throw InvalidInputException("Invalid movie_art_id")
+        }
+        storage.delete(objectKey(movieArtId))
+    }
+    
+    
+    // =============== HELPER FUNCTION ===============
+    
     private fun deleteQuietly(key: String) {
         try {
             storage.delete(key)

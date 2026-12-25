@@ -144,6 +144,43 @@ class MovieArtServiceTest {
             assertTrue(storage.deletedKeys.isEmpty())
         }
     }
+
+    @Nested
+    @DisplayName("deleteArt")
+    inner class DeleteArt {
+
+        private val movieArtId = "e57327f2-8ec8-4ce7-9916-cef9e7341d24"
+        private val key = MovieArtService.objectKey(movieArtId)
+
+        @Test
+        fun `should delete the stored object`() {
+            storage.put(key, "image/png", 1_000)
+
+            service.deleteArt(movieArtId)
+
+            assertEquals(listOf(key), storage.deletedKeys)
+            assertTrue(storage.objects.isEmpty())
+        }
+
+        @Test
+        fun `should succeed when the object does not exist`() {
+            service.deleteArt(movieArtId)
+
+            assertEquals(listOf(key), storage.deletedKeys)
+        }
+
+        @Test
+        fun `should propagate storage failures`() {
+            storage.failOnDelete = true
+
+            assertThrows<RuntimeException> { service.deleteArt(movieArtId) }
+        }
+
+        @ParameterizedTest(name = "should reject movie_art_id [{0}]")
+        @ValueSource(strings = ["", "../secrets", "a/b", "id with space", "%2e%2e"])
+        fun `should throw InvalidInputException for unsafe movie art ids without touching storage`(badId: String) {
+            assertThrows<InvalidInputException> { service.deleteArt(badId) }
+            assertTrue(storage.deletedKeys.isEmpty())
         }
     }
 }
