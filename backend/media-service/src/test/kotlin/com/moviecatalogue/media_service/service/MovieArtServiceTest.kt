@@ -75,42 +75,47 @@ class MovieArtServiceTest {
     @Nested
     @DisplayName("confirmUpload")
     inner class ConfirmUpload {
-        private val generated_uuid = "e57327f2-8ec8-4ce7-9916-cef9e7341d24"
-        private val key = MovieArtService.objectKey(generated_uuid)
+        private val movieArtId = "e57327f2-8ec8-4ce7-9916-cef9e7341d24"
+        private val key = MovieArtService.objectKey(movieArtId)
 
         @ParameterizedTest(name = "should reject movie_art_id [{0}]")
-        @ValueSource(strings = ["", "../secrets", "a/b", "id with space", "%2e%2e", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"])
+        @ValueSource(strings = ["", "../secrets", "a/b", "id with space", "%2e%2e"])
         fun `should throw InvalidInputException for unsafe movie art ids without touching storage`(badId: String) {
             assertThrows<InvalidInputException> { service.confirmUpload(badId) }
             assertTrue(storage.deletedKeys.isEmpty())
         }
-        
+
+        @Test
+        fun `should throw InvalidInputException for an id longer than 64 characters`() {
+            assertThrows<InvalidInputException> { service.confirmUpload("a".repeat(65)) }
+        }
+
         @Test
         fun `should confirm a valid upload and return its details`() {
             storage.put(key, "image/png", 1_000)
 
-            val art = service.confirmUpload(generated_uuid)
+            val art = service.confirmUpload(movieArtId)
 
-            assertEquals(ConfirmedArt(generated_uuid, "image/png", 1_000), art)
+            assertEquals(ConfirmedArt(movieArtId, "image/png", 1_000), art)
             assertTrue(storage.deletedKeys.isEmpty())
         }
 
         @Test
         fun `should accept a file of exactly the max size`() {
             storage.put(key, "image/png", MovieArtService.MAX_SIZE_BYTES)
-            assertEquals(MovieArtService.MAX_SIZE_BYTES, service.confirmUpload(generated_uuid).sizeBytes)
+            assertEquals(MovieArtService.MAX_SIZE_BYTES, service.confirmUpload(movieArtId).sizeBytes)
         }
 
         @Test
         fun `should throw NotFoundException when nothing was uploaded`() {
-            assertThrows<NotFoundException> { service.confirmUpload(generated_uuid) }
+            assertThrows<NotFoundException> { service.confirmUpload(movieArtId) }
         }
 
         @Test
         fun `should reject and delete a file over the max size`() {
             storage.put(key, "image/png", MovieArtService.MAX_SIZE_BYTES + 1)
 
-            assertThrows<InvalidInputException> { service.confirmUpload(generated_uuid) }
+            assertThrows<InvalidInputException> { service.confirmUpload(movieArtId) }
             assertEquals(listOf(key), storage.deletedKeys)
         }
 
@@ -118,7 +123,7 @@ class MovieArtServiceTest {
         fun `should reject and delete an empty file`() {
             storage.put(key, "image/png", 0)
 
-            assertThrows<InvalidInputException> { service.confirmUpload(generated_uuid) }
+            assertThrows<InvalidInputException> { service.confirmUpload(movieArtId) }
             assertEquals(listOf(key), storage.deletedKeys)
         }
 
@@ -126,16 +131,19 @@ class MovieArtServiceTest {
         fun `should reject and delete a stored file with an unsupported content type`() {
             storage.put(key, "application/pdf", 1_000)
 
-            assertThrows<InvalidInputException> { service.confirmUpload(generated_uuid) }
+            assertThrows<InvalidInputException> { service.confirmUpload(movieArtId) }
             assertEquals(listOf(key), storage.deletedKeys)
         }
 
         @Test
         fun `should still throw the rejection when cleanup fails`() {
             storage.put(key, "image/png", 0)
-            storage.failOnDelete = true  
+            storage.failOnDelete = true
 
-            assertThrows<InvalidInputException> { service.confirmUpload(generated_uuid) }
+            assertThrows<InvalidInputException> { service.confirmUpload(movieArtId) }
+            assertTrue(storage.deletedKeys.isEmpty())
+        }
+    }
         }
     }
 }
