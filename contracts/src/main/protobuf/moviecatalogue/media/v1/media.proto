@@ -38,7 +38,6 @@ message GetMovieArtDownloadUrlRequest {
 
 message GetMovieArtDownloadUrlResponse {
   string url = 1;
-  int32 expires_in_seconds = 2;
 }
 
 message DeleteMovieArtRequest {
