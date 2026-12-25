@@ -7,6 +7,34 @@ For frontend I plan to develop a single SPA app. For larger apps with more integ
 
 For this project I do not plan to implement any user access management as of now due to time considerations. But I would have used something like keycloak to be my identity broker and integrate with external OAuth 2.0 or OIDC identity providers such as Google.
 
+
+## Prerequisites
+Ensure that no existing services are running on ports:
+1) 5432 (Postgres)
+2) 8333 (SeaweedFS S3 API)
+3) 9333 (SeaweedFS init container(master))
+4) 8888 (SeaweedFS filer UI and healthcheck)
+5) 9091 (catalogue-service gRPC)
+6) 9092 (media-service gRPC)
+
+
+## How to run
+Run the following command in the repo root:
+```
+docker compose up -d --build
+```
+This will startup all required services (SeaweedFS and Postgres), followed by the artwork bucket creation with sample movie images being uploaded. Next, backend services(media-service and catalogue-service) starts and the catalogue service creates the db tables and loads some demo movie & person data. If you want to start from fresh, you can remove the volume using this command:
+```
+docker compose down -v 
+```
+
+
+## How to access services/apps
+You can access the following services using their respective url:
+http://localhost:8888/ - SeaweedFS filer UI
+
+
+
 ## DB Schema
 I have designed the db based on the following design rules:
 1) A movie can only have 1 artwork 
