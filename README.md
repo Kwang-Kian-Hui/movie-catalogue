@@ -38,7 +38,7 @@ Filters:
 
 
 #### Create/Update Movie Page
-This will allow users to create/update movies in the listing. Users will also be able to upload an image for the movie. To simplify things, I am designing it to allow 1 movie to have 1 image tied to it. The user can add persons into the movie and assign a role(actor/actress/director/writer/producer).
+This will allow users to create/update movies in the listing. Users will also be able to upload an image for the movie. To simplify things, I am designing it to allow 1 movie to have 1 image tied to it. The user can add persons into the movie and assign a role(actor/director/writer/producer).
 
 For editing of existing movies, a delete button will also be available to delete the listing.
 
