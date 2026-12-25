@@ -1,9 +1,12 @@
 package com.moviecatalogue.media_service.grpc
 
 import com.moviecatalogue.media_service.exception.InvalidInputException
+import com.moviecatalogue.media_service.exception.NotFoundException
 import com.moviecatalogue.media_service.service.MovieArtService
 import com.moviecatalogue.media.v1.CreateMovieArtUploadUrlRequest
 import com.moviecatalogue.media.v1.CreateMovieArtUploadUrlResponse
+import com.moviecatalogue.media.v1.ConfirmMovieArtUploadRequest
+import com.moviecatalogue.media.v1.ConfirmMovieArtUploadResponse
 import com.moviecatalogue.media.v1.MediaServiceGrpc
 import io.grpc.Status
 import io.grpc.stub.StreamObserver
@@ -12,7 +15,7 @@ import org.springframework.grpc.server.service.GrpcService
 
 @GrpcService
 class MediaGrpcService(
-    private val movieArts: MovieArtService,
+    private val service: MovieArtService,
 ) : MediaServiceGrpc.MediaServiceImplBase() {
 
     private val log = LoggerFactory.getLogger(javaClass)
@@ -20,8 +23,8 @@ class MediaGrpcService(
     override fun createMovieArtUploadUrl(
         request: CreateMovieArtUploadUrlRequest,
         observer: StreamObserver<CreateMovieArtUploadUrlResponse>,
-    ) = observer.reply {
-        val result = movieArts.createUploadUrl(request.contentType)
+    ) = reply(observer) {
+        val result = service.createUploadUrl(request.contentType)
         CreateMovieArtUploadUrlResponse.newBuilder()
             .setMovieArtId(result.movieArtId)
             .setUploadUrl(result.url)
@@ -29,15 +32,29 @@ class MediaGrpcService(
             .build()
     }
 
-    private fun <T> StreamObserver<T>.reply(block: () -> T) {
+    private fun <T> reply(observer: StreamObserver<T>, block: () -> T) {
         try {
-            onNext(block())
-            onCompleted()
+            observer.onNext(block())
+            observer.onCompleted()
         } catch (e: InvalidInputException) {
-            onError(Status.INVALID_ARGUMENT.withDescription(e.message).asRuntimeException())
+            observer.onError(Status.INVALID_ARGUMENT.withDescription(e.message).asRuntimeException())
+        } catch (e: NotFoundException) {
+            observer.onError(Status.NOT_FOUND.withDescription(e.message).asRuntimeException())
         } catch (e: Exception) {
             log.error("Unhandled error in gRPC call", e)
-            onError(Status.INTERNAL.withDescription("internal error").asRuntimeException())
+            observer.onError(Status.INTERNAL.withDescription("internal error").asRuntimeException())
         }
+    }
+
+    override fun confirmMovieArtUpload(
+        request: ConfirmMovieArtUploadRequest,
+        observer: StreamObserver<ConfirmMovieArtUploadResponse>
+    ) = reply(observer) {
+        val art = service.confirmUpload(request.movieArtId)
+        ConfirmMovieArtUploadResponse.newBuilder()
+            .setMovieArtId(art.movieArtId)
+            .setContentType(art.contentType)
+            .setSizeBytes(art.sizeBytes)
+            .build()
     }
 }
