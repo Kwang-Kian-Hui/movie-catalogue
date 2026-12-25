@@ -1,16 +1,10 @@
 spring:
   application:
     name: catalogue-service
-
-  grpc:
-    server:
-      port: 9091
-
   datasource:
-    url: jdbc:postgresql://localhost:5432/catalogue
-    username: catalogue_user
-    password: catalogue_password
-
+    url: ${CATALOGUE_DB_URL:jdbc:postgresql://localhost:5432/catalogue}
+    username: ${CATALOGUE_DB_USER:catalogue_user}
+    password: ${CATALOGUE_DB_PASSWORD:catalogue_password}
   jpa:
     open-in-view: false
     hibernate:
@@ -18,6 +12,9 @@ spring:
     properties:
       hibernate:
         default_batch_fetch_size: 50
+  grpc:
+    server:
+      port: ${GRPC_SERVER_PORT:9091}
 
   flyway:
     enabled: true

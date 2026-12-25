@@ -28,3 +28,7 @@
 
 # Local data
 **/data/
+
+frontend/
+infra/
+sample-photos/
