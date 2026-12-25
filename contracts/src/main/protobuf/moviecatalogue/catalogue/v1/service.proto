@@ -14,9 +14,7 @@ service MovieService {
   rpc GetMovie(GetMovieRequest) returns (GetMovieResponse);
   rpc ListMovies(ListMoviesRequest) returns (ListMoviesResponse);
   rpc UpdateMovie(UpdateMovieRequest) returns (UpdateMovieResponse);
-  // Also deletes the movie's credits.
   rpc DeleteMovie(DeleteMovieRequest) returns (DeleteMovieResponse);
-  // The fixed list of genres, for the movie form and for filtering.
   rpc ListGenres(ListGenresRequest) returns (ListGenresResponse);
 }
 
