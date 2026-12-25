@@ -37,4 +37,6 @@ class FakeMovieArtStorage : MovieArtStorage {
         deletedKeys += key
         objects.remove(key)
     }
+    
+    override fun publicUrl(key: String): String = "http://public.test/$key"
 }

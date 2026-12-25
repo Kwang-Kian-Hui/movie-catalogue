@@ -16,6 +16,8 @@ import org.junit.jupiter.params.provider.ValueSource
 class MovieArtServiceTest {
     private val storage = FakeMovieArtStorage()
     private val service = MovieArtService(storage)
+    private val movieArtId = "e57327f2-8ec8-4ce7-9916-cef9e7341d24"
+    private val key = MovieArtService.objectKey(movieArtId)
 
     @Nested
     @DisplayName("createUploadUrl")
@@ -75,9 +77,6 @@ class MovieArtServiceTest {
     @Nested
     @DisplayName("confirmUpload")
     inner class ConfirmUpload {
-        private val movieArtId = "e57327f2-8ec8-4ce7-9916-cef9e7341d24"
-        private val key = MovieArtService.objectKey(movieArtId)
-
         @ParameterizedTest(name = "should reject movie_art_id [{0}]")
         @ValueSource(strings = ["", "../secrets", "a/b", "id with space", "%2e%2e"])
         fun `should throw InvalidInputException for unsafe movie art ids without touching storage`(badId: String) {
@@ -148,10 +147,6 @@ class MovieArtServiceTest {
     @Nested
     @DisplayName("deleteArt")
     inner class DeleteArt {
-
-        private val movieArtId = "e57327f2-8ec8-4ce7-9916-cef9e7341d24"
-        private val key = MovieArtService.objectKey(movieArtId)
-
         @Test
         fun `should delete the stored object`() {
             storage.put(key, "image/png", 1_000)
@@ -181,6 +176,33 @@ class MovieArtServiceTest {
         fun `should throw InvalidInputException for unsafe movie art ids without touching storage`(badId: String) {
             assertThrows<InvalidInputException> { service.deleteArt(badId) }
             assertTrue(storage.deletedKeys.isEmpty())
+        }
+    }
+
+    @Nested
+    @DisplayName("getDownloadUrl")
+    inner class GetDownloadUrl {
+        @Test
+        fun `should return the public url for a valid id`() {
+            assertEquals("http://public.test/movie-art/$movieArtId", service.getDownloadUrl(movieArtId))
+        }
+
+        @Test
+        fun `should not require the object to exist`() {
+            assertTrue(storage.objects.isEmpty())
+
+            service.getDownloadUrl(movieArtId)
+        }
+
+        @ParameterizedTest(name = "should reject movie_art_id [{0}]")
+        @ValueSource(strings = ["", "../secrets", "a/b", "id with space", "%2e%2e"])
+        fun `should throw InvalidInputException for unsafe movie art ids`(badId: String) {
+            assertThrows<InvalidInputException> { service.getDownloadUrl(badId) }
+        }
+
+        @Test
+        fun `should reject an id longer than 64 characters`() {
+            assertThrows<InvalidInputException> { service.getDownloadUrl("a".repeat(65)) }
         }
     }
 }

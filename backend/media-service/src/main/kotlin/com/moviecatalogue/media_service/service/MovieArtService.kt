@@ -33,9 +33,7 @@ class MovieArtService(private val storage: MovieArtStorage) {
     }
 
     fun confirmUpload(movieArtId: String): ConfirmedArt {
-        if (!SAFE_CHARACTERS_FOR_ID.matches(movieArtId)) {
-            throw InvalidInputException("Invalid movie_art_id")
-        }
+        validateSafeId(movieArtId)
         val key = objectKey(movieArtId)
         val stored = storage.head(key)
             ?: throw NotFoundException("No upload found for movie_art_id $movieArtId")
@@ -54,20 +52,28 @@ class MovieArtService(private val storage: MovieArtStorage) {
     }
 
     fun deleteArt(movieArtId: String) {
-        if(!SAFE_CHARACTERS_FOR_ID.matches(movieArtId)) {
-            throw InvalidInputException("Invalid movie_art_id")
-        }
+        validateSafeId(movieArtId)
         storage.delete(objectKey(movieArtId))
     }
-    
-    
+
+    fun getDownloadUrl(movieArtId: String): String {
+        validateSafeId(movieArtId)
+        return storage.publicUrl(objectKey(movieArtId))
+    }
+
     // =============== HELPER FUNCTION ===============
-    
+
     private fun deleteQuietly(key: String) {
         try {
             storage.delete(key)
         } catch (e: Exception) {
             log.warn("Failed to delete rejected upload {}", key, e)
+        }
+    }
+
+    private fun validateSafeId(movieArtId: String) {
+        if (!SAFE_CHARACTERS_FOR_ID.matches(movieArtId)) {
+            throw InvalidInputException("Invalid movie_art_id")
         }
     }
 }

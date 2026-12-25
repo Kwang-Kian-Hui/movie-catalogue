@@ -9,4 +9,6 @@ interface MovieArtStorage {
     fun head(key: String): StoredObject?
 
     fun delete(key: String)
+    
+    fun publicUrl(key: String): String
 }

@@ -38,4 +38,6 @@ class S3MovieArtStorage(
     override fun delete(key: String) {
         s3.deleteObject { it.bucket(props.bucket).key(key) }
     }
+    
+    override fun publicUrl(key: String): String = "${props.publicEndpoint.toString().trimEnd('/')}/${props.bucket}/$key"
 }
