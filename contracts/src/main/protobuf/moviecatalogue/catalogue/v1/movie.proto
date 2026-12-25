@@ -32,7 +32,7 @@ message Movie {
   string title = 2;
   optional string description = 3;
   MovieStatus status = 4;
-  optional int32 duration_minutes = 5;
+  optional int32 duration = 5;
   optional string movie_art_id = 6;
   optional string release_date = 7;
   repeated Genre genres = 8;
@@ -44,7 +44,7 @@ message CreateMovieRequest {
   string title = 1;
   optional string description = 2;
   MovieStatus status = 3;
-  optional int32 duration_minutes = 4;
+  optional int32 duration = 4;
   optional string movie_art_id = 5;
   optional string release_date = 6;
   repeated string genre_ids = 7;
@@ -80,7 +80,7 @@ message UpdateMovieRequest {
   string title = 2;
   optional string description = 3;
   MovieStatus status = 4;
-  optional int32 duration_minutes = 5;
+  optional int32 duration = 5;
   optional string movie_art_id = 6;
   optional string release_date = 7;
   repeated string genre_ids = 8;
