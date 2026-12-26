@@ -145,6 +145,17 @@ services:
     ports:
       - "${API_GATEWAY_PORT:-8080}:${API_GATEWAY_PORT:-8080}"
 
+  frontend:
+    build:
+      context: ./frontend
+    environment:
+      GATEWAY_URL: ${GATEWAY_URL:-http://api-gateway:8080/graphql}
+      ORIGIN: http://localhost:${FRONTEND_PORT:-3000}
+    depends_on:
+      - api-gateway
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+
 volumes:
   postgres-data:
   seaweedfs-data:

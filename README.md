@@ -17,6 +17,7 @@ Ensure that no existing services are running on ports:
 5) 9091 (catalogue-service gRPC)
 6) 9092 (media-service gRPC)
 7) 8080 (API gateway GraphQL)
+8) 3000 (Svelte Frontend)
 
 
 ## How to run
@@ -35,6 +36,7 @@ You can access the following services using their respective url:
 http://localhost:8888/ - SeaweedFS filer UI
 http://localhost:8080/graphiql - GraphiQL explorer
 http://localhost:8080/graphql - GraphQL endpoint
+http://localhost:3000/ - Frontend
 
 
 ## Trying the API
