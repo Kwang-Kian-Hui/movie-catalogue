@@ -27,3 +27,9 @@ data class PersonCreditDto(
     val characterName: String?,
     val movie: MovieDto,
 )
+
+data class PersonInputDto(
+    val name: String,
+    val birthDate: String?,
+    val description: String?,
+)
