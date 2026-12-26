@@ -6,8 +6,16 @@ import com.moviecatalogue.catalogue_service.entity.MovieStatus
 import com.moviecatalogue.catalogue_service.exception.InvalidInputException
 import com.moviecatalogue.catalogue_service.exception.NotFoundException
 import com.moviecatalogue.catalogue_service.model.MovieInput
+import com.moviecatalogue.catalogue_service.model.MovieListQuery
+import com.moviecatalogue.catalogue_service.model.MovieSortField
+import com.moviecatalogue.catalogue_service.model.PageResult
+import com.moviecatalogue.catalogue_service.model.SortDirection
 import com.moviecatalogue.catalogue_service.repository.GenreRepository
 import com.moviecatalogue.catalogue_service.repository.MovieRepository
+import org.hibernate.Hibernate
+import org.springframework.data.domain.PageRequest
+import org.springframework.data.domain.Sort
+import org.springframework.data.jpa.domain.Specification
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDate
@@ -22,6 +30,8 @@ class MovieService(
     companion object {
         const val MAX_TITLE_LENGTH = 255
         const val MAX_DESCRIPTION_LENGTH = 5000
+        const val DEFAULT_PAGE_SIZE = 10
+        const val MAX_PAGE_SIZE = 100
     }
 
     private data class ValidMovie(
@@ -52,7 +62,24 @@ class MovieService(
     fun getMovie(id: String): Movie =
         movieRepository.findWithGenresById(parseUuid(id, "id"))
             ?: throw NotFoundException("movie not found: $id")
+            
+    @Transactional(readOnly = true)
+    fun listMovies(query: MovieListQuery): PageResult<Movie> {
+     if (query.page < 0) throw InvalidInputException("page must not be negative")
+        if (query.size < 0) throw InvalidInputException("size must not be negative")
+        val size = if (query.size == 0) DEFAULT_PAGE_SIZE else minOf(query.size, MAX_PAGE_SIZE)
 
+        var spec: Specification<Movie> = Specification { _, _, cb -> cb.conjunction() }
+        query.genreId?.let { spec = spec.and(hasGenre(parseUuid(it, "genre_id"))) }
+        query.status?.let { spec = spec.and(hasStatus(it)) }
+
+        val page = movieRepository.findAll(spec, PageRequest.of(query.page, size, sortFor(query)))
+
+        page.content.forEach { Hibernate.initialize(it.genres) }
+        return PageResult(page.content, query.page, size, page.totalElements, page.totalPages)
+    }
+
+    // =============== HELPER FUNCTION ===============
     private fun validate(input: MovieInput): ValidMovie {
         val title = input.title.trim()
         if (title.isEmpty()) throw InvalidInputException("title must not be blank")
@@ -103,4 +130,27 @@ class MovieService(
         } catch (e: IllegalArgumentException) {
             throw InvalidInputException("$field is not a valid id: $value")
         }
+        
+    private fun hasGenre(genreId: UUID) = Specification<Movie> { root, _, cb ->
+        cb.equal(root.join<Movie, Genre>("genres").get<UUID>("id"), genreId)
+    }
+
+    private fun hasStatus(status: MovieStatus) = Specification<Movie> { root, _, cb ->
+        cb.equal(root.get<MovieStatus>("status"), status)
+    }
+
+    private fun sortFor(query: MovieListQuery): Sort {
+        val property = when (query.sortField) {
+            MovieSortField.RELEASE_DATE -> "releaseDate"
+            MovieSortField.TITLE -> "title"
+            MovieSortField.CREATED_AT -> "createdAt"
+        }
+        val order = if (query.sortDirection == SortDirection.ASC) Sort.Order.asc(property) else Sort.Order.desc(property)
+        val configured = when (query.sortField) {
+            MovieSortField.TITLE -> order.ignoreCase()
+            MovieSortField.RELEASE_DATE -> order.nullsLast()
+            MovieSortField.CREATED_AT -> order
+        }
+        return Sort.by(configured, Sort.Order.asc("id"))
+    }
 }

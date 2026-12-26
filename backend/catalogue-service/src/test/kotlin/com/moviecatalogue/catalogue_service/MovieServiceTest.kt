@@ -1,10 +1,15 @@
 package com.moviecatalogue.catalogue_service
 
+import com.moviecatalogue.catalogue_service.entity.Movie
 import com.moviecatalogue.catalogue_service.entity.MovieStatus
 import com.moviecatalogue.catalogue_service.exception.InvalidInputException
 import com.moviecatalogue.catalogue_service.exception.NotFoundException
 import com.moviecatalogue.catalogue_service.repository.GenreRepository
 import com.moviecatalogue.catalogue_service.model.MovieInput
+import com.moviecatalogue.catalogue_service.model.MovieListQuery
+import com.moviecatalogue.catalogue_service.model.MovieSortField
+import com.moviecatalogue.catalogue_service.model.PageResult
+import com.moviecatalogue.catalogue_service.model.SortDirection
 import com.moviecatalogue.catalogue_service.service.MovieService
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -15,6 +20,7 @@ import java.util.UUID
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @Transactional
 class MovieServiceTest(
@@ -25,11 +31,12 @@ class MovieServiceTest(
     private fun input(
         title: String = "Inception",
         description: String? = null,
+        status: MovieStatus = MovieStatus.ENDED,
         duration: Int? = 148,
         movieArtId: String? = null,
         releaseDate: String? = null,
         genreIds: List<String> = emptyList(),
-    ) = MovieInput(title, description, MovieStatus.ENDED, duration, movieArtId, releaseDate, genreIds)
+    ) = MovieInput(title, description, status, duration, movieArtId, releaseDate, genreIds)
 
     private fun genreId(name: String) = genreRepository.findAll().first { it.name == name }.id.toString()
 
@@ -141,6 +148,171 @@ class MovieServiceTest(
         @Test
         fun `should reject an id that is not a uuid`() {
             assertFailsWith<InvalidInputException> { movieService.getMovie("abc") }
+        }
+    }
+
+    @Nested
+    inner class ListMovies {
+        private fun query(
+            page: Int = 0,
+            size: Int = 10,
+            sortField: MovieSortField = MovieSortField.TITLE,
+            sortDirection: SortDirection = SortDirection.ASC,
+            genreId: String? = null,
+            status: MovieStatus? = null,
+        ) = MovieListQuery(page, size, sortField, sortDirection, genreId, status)
+
+        private fun PageResult<Movie>.titles() = items.map { it.title }
+
+        @Test
+        fun `should use the default page size when none is given`() {
+            repeat(12) { movieService.createMovie(input(title = "Movie $it")) }
+
+            val result = movieService.listMovies(query(size = 0))
+
+            assertEquals(MovieService.DEFAULT_PAGE_SIZE, result.size)
+            assertEquals(10, result.items.size)
+            assertEquals(12L, result.totalItems)
+            assertEquals(2, result.totalPages)
+        }
+
+        @Test
+        fun `should return the remaining movies on the last page`() {
+            repeat(12) { movieService.createMovie(input(title = "Movie $it")) }
+
+            val result = movieService.listMovies(query(page = 1, size = 10))
+
+            assertEquals(2, result.items.size)
+            assertEquals(1, result.page)
+        }
+
+        @Test
+        fun `should cap the page size at the maximum`() {
+            val result = movieService.listMovies(query(size = 1000))
+
+            assertEquals(MovieService.MAX_PAGE_SIZE, result.size)
+        }
+
+        @Test
+        fun `should return an empty page when there are no movies`() {
+            val result = movieService.listMovies(query())
+
+            assertTrue(result.items.isEmpty())
+            assertEquals(0L, result.totalItems)
+            assertEquals(0, result.totalPages)
+        }
+
+        @Test
+        fun `should reject a negative page or size`() {
+            assertFailsWith<InvalidInputException> { movieService.listMovies(query(page = -1)) }
+            assertFailsWith<InvalidInputException> { movieService.listMovies(query(size = -1)) }
+        }
+
+        @Test
+        fun `should sort by title ignoring case in both directions`() {
+            listOf("banana", "Apple", "cherry").forEach { movieService.createMovie(input(title = it)) }
+
+            assertEquals(
+                listOf("Apple", "banana", "cherry"),
+                movieService.listMovies(query(sortDirection = SortDirection.ASC)).titles()
+            )
+            assertEquals(
+                listOf("cherry", "banana", "Apple"),
+                movieService.listMovies(query(sortDirection = SortDirection.DESC)).titles()
+            )
+        }
+
+        @Test
+        fun `should put movies without a release date last in either direction`() {
+            movieService.createMovie(input(title = "Older", releaseDate = "2020-01-01"))
+            movieService.createMovie(input(title = "Newer", releaseDate = "2024-01-01"))
+            movieService.createMovie(input(title = "Undated", releaseDate = null))
+
+            val newestFirst = movieService.listMovies(
+                query(
+                    sortField = MovieSortField.RELEASE_DATE,
+                    sortDirection = SortDirection.DESC
+                )
+            )
+            val oldestFirst = movieService.listMovies(
+                query(
+                    sortField = MovieSortField.RELEASE_DATE,
+                    sortDirection = SortDirection.ASC
+                )
+            )
+
+            assertEquals(listOf("Newer", "Older", "Undated"), newestFirst.titles())
+            assertEquals(listOf("Older", "Newer", "Undated"), oldestFirst.titles())
+        }
+
+        @Test
+        fun `should filter by genre`() {
+            movieService.createMovie(input(title = "Drama Movie", genreIds = listOf(genreId("Drama"))))
+            movieService.createMovie(input(title = "Comedy Movie", genreIds = listOf(genreId("Comedy"))))
+
+            val result = movieService.listMovies(query(genreId = genreId("Drama")))
+
+            assertEquals(listOf("Drama Movie"), result.titles())
+            assertEquals(1L, result.totalItems)
+        }
+
+        @Test
+        fun `should return a movie with several genres once and with all of them`() {
+            movieService.createMovie(input(title = "Both", genreIds = listOf(genreId("Drama"), genreId("Comedy"))))
+
+            val result = movieService.listMovies(query(genreId = genreId("Drama")))
+
+            assertEquals(1, result.items.size)
+            assertEquals(setOf("Drama", "Comedy"), result.items.single().genres.map { it.name }.toSet())
+        }
+
+        @Test
+        fun `should filter by status`() {
+            movieService.createMovie(input(title = "Done", status = MovieStatus.ENDED))
+            movieService.createMovie(input(title = "Soon", status = MovieStatus.COMING_SOON))
+
+            val result = movieService.listMovies(query(status = MovieStatus.COMING_SOON))
+
+            assertEquals(listOf("Soon"), result.titles())
+        }
+
+        @Test
+        fun `should combine the genre and status filters`() {
+            val drama = genreId("Drama")
+            movieService.createMovie(input(title = "Match", status = MovieStatus.ENDED, genreIds = listOf(drama)))
+            movieService.createMovie(
+                input(
+                    title = "Wrong status",
+                    status = MovieStatus.AIRING,
+                    genreIds = listOf(drama)
+                )
+            )
+            movieService.createMovie(
+                input(
+                    title = "Wrong genre",
+                    status = MovieStatus.ENDED,
+                    genreIds = listOf(genreId("Comedy"))
+                )
+            )
+
+            val result = movieService.listMovies(query(genreId = drama, status = MovieStatus.ENDED))
+
+            assertEquals(listOf("Match"), result.titles())
+        }
+
+        @Test
+        fun `should return an empty page for a genre that does not exist`() {
+            movieService.createMovie(input())
+
+            val result = movieService.listMovies(query(genreId = UUID.randomUUID().toString()))
+
+            assertTrue(result.items.isEmpty())
+            assertEquals(0L, result.totalItems)
+        }
+
+        @Test
+        fun `should reject a genre id that is not a uuid`() {
+            assertFailsWith<InvalidInputException> { movieService.listMovies(query(genreId = "abc")) }
         }
     }
 }

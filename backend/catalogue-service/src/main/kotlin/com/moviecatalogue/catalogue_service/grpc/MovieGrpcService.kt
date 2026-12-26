@@ -2,6 +2,8 @@ package com.moviecatalogue.catalogue_service.grpc
 
 import com.moviecatalogue.catalogue.v1.ListGenresRequest
 import com.moviecatalogue.catalogue.v1.ListGenresResponse
+import com.moviecatalogue.catalogue.v1.ListMoviesRequest
+import com.moviecatalogue.catalogue.v1.ListMoviesResponse
 import com.moviecatalogue.catalogue.v1.CreateMovieRequest
 import com.moviecatalogue.catalogue.v1.CreateMovieResponse
 import com.moviecatalogue.catalogue.v1.GetMovieRequest
@@ -10,6 +12,7 @@ import com.moviecatalogue.catalogue.v1.MovieServiceGrpc
 import com.moviecatalogue.catalogue.v1.Genre as GenreProto
 import com.moviecatalogue.catalogue_service.entity.MovieStatus
 import com.moviecatalogue.catalogue_service.model.MovieInput
+import com.moviecatalogue.catalogue_service.model.MovieListQuery
 import com.moviecatalogue.catalogue_service.service.GenreService
 import com.moviecatalogue.catalogue_service.service.MovieService
 import io.grpc.stub.StreamObserver
@@ -33,7 +36,7 @@ class MovieGrpcService(
             )
             .build()
     }
-    
+
     override fun createMovie(
         request: CreateMovieRequest,
         observer: StreamObserver<CreateMovieResponse>,
@@ -58,6 +61,26 @@ class MovieGrpcService(
     ) = reply(observer) {
         GetMovieResponse.newBuilder()
             .setMovie(movieService.getMovie(request.id).toProto())
+            .build()
+    }
+
+    override fun listMovies(
+        request: ListMoviesRequest,
+        observer: StreamObserver<ListMoviesResponse>,
+    ) = reply(observer) {
+        val result = movieService.listMovies(
+            MovieListQuery(
+                page = request.page.page,
+                size = request.page.size,
+                sortField = request.sortField.toDomain(),
+                sortDirection = request.sortDirection.toDomain(),
+                genreId = if (request.hasGenreId()) request.genreId else null,
+                status = if (request.hasStatus()) request.status.toDomain() else null,
+            ),
+        )
+        ListMoviesResponse.newBuilder()
+            .addAllMovies(result.items.map { it.toProto() })
+            .setPageInfo(result.toPageInfo())
             .build()
     }
 }

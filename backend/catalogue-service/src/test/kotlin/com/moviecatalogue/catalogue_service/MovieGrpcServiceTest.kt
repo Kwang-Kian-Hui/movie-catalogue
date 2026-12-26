@@ -6,7 +6,12 @@ import com.moviecatalogue.catalogue.v1.GetMovieRequest
 import com.moviecatalogue.catalogue.v1.GetMovieResponse
 import com.moviecatalogue.catalogue.v1.ListGenresRequest
 import com.moviecatalogue.catalogue.v1.ListGenresResponse
+import com.moviecatalogue.catalogue.v1.ListMoviesRequest
+import com.moviecatalogue.catalogue.v1.ListMoviesResponse
 import com.moviecatalogue.catalogue.v1.MovieStatus as MovieStatusProto
+import com.moviecatalogue.catalogue.v1.MovieSortField as MovieSortFieldProto
+import com.moviecatalogue.catalogue.v1.PageRequest
+import com.moviecatalogue.catalogue.v1.SortDirection as SortDirectionProto
 import com.moviecatalogue.catalogue_service.fakes.RecordingObserver
 import com.moviecatalogue.catalogue_service.grpc.MovieGrpcService
 import com.moviecatalogue.catalogue_service.repository.GenreRepository
@@ -45,7 +50,7 @@ class MovieGrpcServiceTest(
         observer.values.firstOrNull()?.let { createdIds += UUID.fromString(it.movie.id) }
         return observer
     }
-    
+
     private fun codeOf(observer: RecordingObserver<*>) = Status.fromThrowable(observer.error).code
 
     @Test
@@ -128,6 +133,43 @@ class MovieGrpcServiceTest(
         val observer = RecordingObserver<GetMovieResponse>()
 
         grpcService.getMovie(GetMovieRequest.newBuilder().setId("abc").build(), observer)
+
+        assertEquals(Status.Code.INVALID_ARGUMENT, codeOf(observer))
+    }
+
+    @Test
+    fun `should list movies with their genres and page info`() {
+        val drama = genreRepository.findAll().first { it.name == "Drama" }.id.toString()
+        create(createRequest("List Test A").addGenreIds(drama))
+        create(createRequest("List Test B").addGenreIds(drama))
+        val observer = RecordingObserver<ListMoviesResponse>()
+
+        grpcService.listMovies(
+            ListMoviesRequest.newBuilder()
+                .setPage(PageRequest.newBuilder().setPage(0).setSize(1))
+                .setGenreId(drama)
+                .setSortField(MovieSortFieldProto.MOVIE_SORT_FIELD_TITLE)
+                .setSortDirection(SortDirectionProto.SORT_DIRECTION_ASC)
+                .build(),
+            observer,
+        )
+
+        val response = observer.values.single()
+        assertEquals(listOf("List Test A"), response.moviesList.map { it.title })
+        assertEquals(listOf("Drama"), response.getMovies(0).genresList.map { it.name })
+        assertEquals(2L, response.pageInfo.totalItems)
+        assertEquals(2, response.pageInfo.totalPages)
+        assertEquals(1, response.pageInfo.size)
+    }
+
+    @Test
+    fun `should reject listing with an unspecified status filter`() {
+        val observer = RecordingObserver<ListMoviesResponse>()
+
+        grpcService.listMovies(
+            ListMoviesRequest.newBuilder().setStatus(MovieStatusProto.MOVIE_STATUS_UNSPECIFIED).build(),
+            observer,
+        )
 
         assertEquals(Status.Code.INVALID_ARGUMENT, codeOf(observer))
     }
