@@ -2,6 +2,7 @@ package com.moviecatalogue.catalogue_service.grpc
 
 import com.google.protobuf.Timestamp
 import com.moviecatalogue.catalogue.v1.CreateMovieRequest
+import com.moviecatalogue.catalogue.v1.UpdateMovieRequest
 import com.moviecatalogue.catalogue.v1.Genre as GenreProto
 import com.moviecatalogue.catalogue.v1.Movie as MovieProto
 import com.moviecatalogue.catalogue.v1.MovieStatus as MovieStatusProto
@@ -47,7 +48,7 @@ fun MovieStatusProto.toDomain(): MovieStatus = when (this) {
     MovieStatusProto.MOVIE_STATUS_ENDED -> MovieStatus.ENDED
     MovieStatusProto.MOVIE_STATUS_UNSPECIFIED,
     MovieStatusProto.UNRECOGNIZED,
-    -> throw InvalidInputException("status must be specified")
+        -> throw InvalidInputException("status must be specified")
 }
 
 fun MovieStatus.toProto(): MovieStatusProto = when (this) {
@@ -87,5 +88,16 @@ fun CreateMovieRequest.toInput() = MovieInput(
     releaseDate = if (hasReleaseDate()) releaseDate else null,
     genreIds = genreIdsList,
 )
+
+fun UpdateMovieRequest.toInput() = MovieInput(
+    title = title,
+    description = if (hasDescription()) description else null,
+    status = status.toDomain(),
+    duration = if (hasDuration()) duration else null,
+    movieArtId = if (hasMovieArtId()) movieArtId else null,
+    releaseDate = if (hasReleaseDate()) releaseDate else null,
+    genreIds = genreIdsList,
+)
+
 private fun Instant.toTimestamp(): Timestamp =
     Timestamp.newBuilder().setSeconds(epochSecond).setNanos(nano).build()

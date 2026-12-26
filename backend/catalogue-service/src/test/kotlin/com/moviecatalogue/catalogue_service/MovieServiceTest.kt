@@ -315,4 +315,109 @@ class MovieServiceTest(
             assertFailsWith<InvalidInputException> { movieService.listMovies(query(genreId = "abc")) }
         }
     }
+
+    @Nested
+    inner class UpdateMovie {
+
+        @Test
+        fun `should replace every field`() {
+            val created = movieService.createMovie(
+                input(description = "Old", releaseDate = "2010-07-16", genreIds = listOf(genreId("Drama"))),
+            )
+
+            val updated = movieService.updateMovie(
+                created.id.toString(),
+                input(
+                    title = "Interstellar",
+                    description = "New",
+                    status = MovieStatus.AIRING,
+                    duration = 169,
+                    releaseDate = "2014-11-07",
+                    genreIds = listOf(genreId("Science Fiction")),
+                ),
+            )
+
+            assertEquals("Interstellar", updated.title)
+            assertEquals("New", updated.description)
+            assertEquals(MovieStatus.AIRING, updated.status)
+            assertEquals(169, updated.duration)
+            assertEquals(LocalDate.of(2014, 11, 7), updated.releaseDate)
+            assertEquals(setOf("Science Fiction"), updated.genres.map { it.name }.toSet())
+        }
+
+        @Test
+        fun `should clear optional fields that are left out`() {
+            val created = movieService.createMovie(
+                input(
+                    description = "Old",
+                    releaseDate = "2010-07-16",
+                    movieArtId = UUID.randomUUID().toString(),
+                ),
+            )
+
+            val updated = movieService.updateMovie(
+                created.id.toString(),
+                input(description = null, duration = null, releaseDate = null, movieArtId = null),
+            )
+
+            assertNull(updated.description)
+            assertNull(updated.duration)
+            assertNull(updated.releaseDate)
+            assertNull(updated.movieArtId)
+        }
+
+        @Test
+        fun `should remove all genres when none are given`() {
+            val created = movieService.createMovie(input(genreIds = listOf(genreId("Drama"))))
+
+            val updated = movieService.updateMovie(created.id.toString(), input(genreIds = emptyList()))
+
+            assertEquals(0, updated.genres.size)
+        }
+
+        @Test
+        fun `should move updated at forward and keep created at`() {
+            val created = movieService.createMovie(input())
+            val createdAt = created.createdAt
+            val before = created.updatedAt
+            Thread.sleep(5) // make sure the clock has moved on
+
+            val updated = movieService.updateMovie(created.id.toString(), input(title = "Renamed"))
+
+            assertTrue(updated.updatedAt.isAfter(before))
+            assertEquals(createdAt, updated.createdAt)
+        }
+
+        @Test
+        fun `should leave the movie unchanged when validation fails`() {
+            val created = movieService.createMovie(input(title = "Original"))
+
+            assertFailsWith<InvalidInputException> {
+                movieService.updateMovie(created.id.toString(), input(title = "Changed", duration = 0))
+            }
+
+            assertEquals("Original", movieService.getMovie(created.id.toString()).title)
+        }
+
+        @Test
+        fun `should reject an unknown genre id`() {
+            val created = movieService.createMovie(input())
+
+            assertFailsWith<InvalidInputException> {
+                movieService.updateMovie(created.id.toString(), input(genreIds = listOf(UUID.randomUUID().toString())))
+            }
+        }
+
+        @Test
+        fun `should throw not found for a movie that does not exist`() {
+            assertFailsWith<NotFoundException> {
+                movieService.updateMovie(UUID.randomUUID().toString(), input())
+            }
+        }
+
+        @Test
+        fun `should reject an id that is not a uuid`() {
+            assertFailsWith<InvalidInputException> { movieService.updateMovie("abc", input()) }
+        }
+    }
 }

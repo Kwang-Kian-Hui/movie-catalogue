@@ -8,6 +8,8 @@ import com.moviecatalogue.catalogue.v1.ListGenresRequest
 import com.moviecatalogue.catalogue.v1.ListGenresResponse
 import com.moviecatalogue.catalogue.v1.ListMoviesRequest
 import com.moviecatalogue.catalogue.v1.ListMoviesResponse
+import com.moviecatalogue.catalogue.v1.UpdateMovieRequest
+import com.moviecatalogue.catalogue.v1.UpdateMovieResponse
 import com.moviecatalogue.catalogue.v1.MovieStatus as MovieStatusProto
 import com.moviecatalogue.catalogue.v1.MovieSortField as MovieSortFieldProto
 import com.moviecatalogue.catalogue.v1.PageRequest
@@ -168,6 +170,55 @@ class MovieGrpcServiceTest(
 
         grpcService.listMovies(
             ListMoviesRequest.newBuilder().setStatus(MovieStatusProto.MOVIE_STATUS_UNSPECIFIED).build(),
+            observer,
+        )
+
+        assertEquals(Status.Code.INVALID_ARGUMENT, codeOf(observer))
+    }
+    
+        @Test
+    fun `should update a movie and return the new values`() {
+        val id = create(createRequest()).values.single().movie.id
+        val observer = RecordingObserver<UpdateMovieResponse>()
+
+        grpcService.updateMovie(
+            UpdateMovieRequest.newBuilder()
+                .setId(id)
+                .setTitle("Interstellar")
+                .setStatus(MovieStatusProto.MOVIE_STATUS_AIRING)
+                .build(),
+            observer,
+        )
+
+        val movie = observer.values.single().movie
+        assertEquals("Interstellar", movie.title)
+        assertEquals(MovieStatusProto.MOVIE_STATUS_AIRING, movie.status)
+        assertFalse(movie.hasDuration()) // not resent, so cleared
+    }
+
+    @Test
+    fun `should return NOT_FOUND when updating a movie that does not exist`() {
+        val observer = RecordingObserver<UpdateMovieResponse>()
+
+        grpcService.updateMovie(
+            UpdateMovieRequest.newBuilder()
+                .setId(UUID.randomUUID().toString())
+                .setTitle("Anything")
+                .setStatus(MovieStatusProto.MOVIE_STATUS_ENDED)
+                .build(),
+            observer,
+        )
+
+        assertEquals(Status.Code.NOT_FOUND, codeOf(observer))
+    }
+
+    @Test
+    fun `should reject an update with an unspecified status`() {
+        val id = create(createRequest()).values.single().movie.id
+        val observer = RecordingObserver<UpdateMovieResponse>()
+
+        grpcService.updateMovie(
+            UpdateMovieRequest.newBuilder().setId(id).setTitle("Anything").build(),
             observer,
         )
 

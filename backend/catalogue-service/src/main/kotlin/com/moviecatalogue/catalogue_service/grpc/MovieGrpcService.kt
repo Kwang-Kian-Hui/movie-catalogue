@@ -9,6 +9,8 @@ import com.moviecatalogue.catalogue.v1.CreateMovieResponse
 import com.moviecatalogue.catalogue.v1.GetMovieRequest
 import com.moviecatalogue.catalogue.v1.GetMovieResponse
 import com.moviecatalogue.catalogue.v1.MovieServiceGrpc
+import com.moviecatalogue.catalogue.v1.UpdateMovieRequest
+import com.moviecatalogue.catalogue.v1.UpdateMovieResponse
 import com.moviecatalogue.catalogue.v1.Genre as GenreProto
 import com.moviecatalogue.catalogue_service.entity.MovieStatus
 import com.moviecatalogue.catalogue_service.model.MovieListQuery
@@ -71,6 +73,15 @@ class MovieGrpcService(
         ListMoviesResponse.newBuilder()
             .addAllMovies(result.items.map { it.toProto() })
             .setPageInfo(result.toPageInfo())
+            .build()
+    }
+    
+    override fun updateMovie(
+        request: UpdateMovieRequest,
+        observer: StreamObserver<UpdateMovieResponse>,
+    ) = reply(observer) {
+        UpdateMovieResponse.newBuilder()
+            .setMovie(movieService.updateMovie(request.id, request.toInput()).toProto())
             .build()
     }
 }

@@ -19,6 +19,7 @@ import org.springframework.data.jpa.domain.Specification
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDate
+import java.time.Clock
 import java.time.format.DateTimeParseException
 import java.util.UUID
 
@@ -26,6 +27,7 @@ import java.util.UUID
 class MovieService(
     private val movieRepository: MovieRepository,
     private val genreRepository: GenreRepository,
+    private val clock: Clock,
 ) {
     companion object {
         const val MAX_TITLE_LENGTH = 255
@@ -62,10 +64,10 @@ class MovieService(
     fun getMovie(id: String): Movie =
         movieRepository.findWithGenresById(parseUuid(id, "id"))
             ?: throw NotFoundException("movie not found: $id")
-            
+
     @Transactional(readOnly = true)
     fun listMovies(query: MovieListQuery): PageResult<Movie> {
-     if (query.page < 0) throw InvalidInputException("page must not be negative")
+        if (query.page < 0) throw InvalidInputException("page must not be negative")
         if (query.size < 0) throw InvalidInputException("size must not be negative")
         val size = if (query.size == 0) DEFAULT_PAGE_SIZE else minOf(query.size, MAX_PAGE_SIZE)
 
@@ -77,6 +79,27 @@ class MovieService(
 
         page.content.forEach { Hibernate.initialize(it.genres) }
         return PageResult(page.content, query.page, size, page.totalElements, page.totalPages)
+    }
+
+    @Transactional
+    fun updateMovie(id: String, input: MovieInput): Movie {
+        val movieId = parseUuid(id, "id")
+        val valid = validate(input)
+
+        val movie = movieRepository.findWithGenresById(movieId)
+            ?: throw NotFoundException("movie not found: $id")
+
+        movie.title = valid.title
+        movie.description = valid.description
+        movie.status = input.status
+        movie.duration = valid.duration
+        movie.movieArtId = valid.movieArtId
+        movie.releaseDate = valid.releaseDate
+        movie.genres.clear()
+        movie.genres.addAll(valid.genres)
+        movie.updatedAt = clock.instant()
+
+        return movieRepository.saveAndFlush(movie)
     }
 
     // =============== HELPER FUNCTION ===============
@@ -130,7 +153,7 @@ class MovieService(
         } catch (e: IllegalArgumentException) {
             throw InvalidInputException("$field is not a valid id: $value")
         }
-        
+
     private fun hasGenre(genreId: UUID) = Specification<Movie> { root, _, cb ->
         cb.equal(root.join<Movie, Genre>("genres").get<UUID>("id"), genreId)
     }
@@ -145,7 +168,8 @@ class MovieService(
             MovieSortField.TITLE -> "title"
             MovieSortField.CREATED_AT -> "createdAt"
         }
-        val order = if (query.sortDirection == SortDirection.ASC) Sort.Order.asc(property) else Sort.Order.desc(property)
+        val order =
+            if (query.sortDirection == SortDirection.ASC) Sort.Order.asc(property) else Sort.Order.desc(property)
         val configured = when (query.sortField) {
             MovieSortField.TITLE -> order.ignoreCase()
             MovieSortField.RELEASE_DATE -> order.nullsLast()
