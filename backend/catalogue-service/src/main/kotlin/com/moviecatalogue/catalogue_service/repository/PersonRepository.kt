@@ -2,6 +2,7 @@ package com.moviecatalogue.catalogue_service.repository
 
 import com.moviecatalogue.catalogue_service.entity.Person
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor
 import java.util.UUID
 
-interface PersonRepository : JpaRepository<Person, UUID>
+interface PersonRepository : JpaRepository<Person, UUID>, JpaSpecificationExecutor<Person>

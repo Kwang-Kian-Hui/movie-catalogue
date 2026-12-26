@@ -2,20 +2,26 @@ package com.moviecatalogue.catalogue_service.grpc
 
 import com.google.protobuf.Timestamp
 import com.moviecatalogue.catalogue.v1.CreateMovieRequest
+import com.moviecatalogue.catalogue.v1.CreatePersonRequest
 import com.moviecatalogue.catalogue.v1.UpdateMovieRequest
 import com.moviecatalogue.catalogue.v1.Genre as GenreProto
 import com.moviecatalogue.catalogue.v1.Movie as MovieProto
+import com.moviecatalogue.catalogue.v1.MovieCreditRole as MovieCreditRoleProto
 import com.moviecatalogue.catalogue.v1.MovieStatus as MovieStatusProto
 import com.moviecatalogue.catalogue.v1.MovieSortField as MovieSortFieldProto
 import com.moviecatalogue.catalogue.v1.PageInfo
+import com.moviecatalogue.catalogue.v1.Person as PersonProto
 import com.moviecatalogue.catalogue.v1.SortDirection as SortDirectionProto
 import com.moviecatalogue.catalogue_service.entity.Genre
 import com.moviecatalogue.catalogue_service.entity.Movie
+import com.moviecatalogue.catalogue_service.entity.MovieCreditRole
 import com.moviecatalogue.catalogue_service.entity.MovieStatus
+import com.moviecatalogue.catalogue_service.entity.Person
 import com.moviecatalogue.catalogue_service.exception.InvalidInputException
 import com.moviecatalogue.catalogue_service.model.MovieInput
 import com.moviecatalogue.catalogue_service.model.MovieSortField
 import com.moviecatalogue.catalogue_service.model.PageResult
+import com.moviecatalogue.catalogue_service.model.PersonInput
 import com.moviecatalogue.catalogue_service.model.SortDirection
 import java.time.Instant
 
@@ -98,6 +104,31 @@ fun UpdateMovieRequest.toInput() = MovieInput(
     releaseDate = if (hasReleaseDate()) releaseDate else null,
     genreIds = genreIdsList,
 )
+
+fun Person.toProto(): PersonProto {
+    val builder = PersonProto.newBuilder()
+        .setId(requireNotNull(id).toString())
+        .setName(name)
+    description?.let { builder.setDescription(it) }
+    birthDate?.let { builder.setBirthDate(it.toString()) }
+    return builder.build()
+}
+
+fun CreatePersonRequest.toInput() = PersonInput(
+    name = name,
+    description = if (hasDescription()) description else null,
+    birthDate = if (hasBirthDate()) birthDate else null,
+)
+
+fun MovieCreditRoleProto.toDomain(): MovieCreditRole = when (this) {
+    MovieCreditRoleProto.MOVIE_CREDIT_ROLE_ACTOR -> MovieCreditRole.ACTOR
+    MovieCreditRoleProto.MOVIE_CREDIT_ROLE_DIRECTOR -> MovieCreditRole.DIRECTOR
+    MovieCreditRoleProto.MOVIE_CREDIT_ROLE_WRITER -> MovieCreditRole.WRITER
+    MovieCreditRoleProto.MOVIE_CREDIT_ROLE_PRODUCER -> MovieCreditRole.PRODUCER
+    MovieCreditRoleProto.MOVIE_CREDIT_ROLE_UNSPECIFIED,
+    MovieCreditRoleProto.UNRECOGNIZED,
+        -> throw InvalidInputException("role must be specified")
+}
 
 private fun Instant.toTimestamp(): Timestamp =
     Timestamp.newBuilder().setSeconds(epochSecond).setNanos(nano).build()
