@@ -1,0 +1,8 @@
+type SearchResult {
+    movies: [Movie!]!
+    people: [Person!]!
+}
+
+extend type Query {
+    search(query: String!, limit: Int): SearchResult!
+}
