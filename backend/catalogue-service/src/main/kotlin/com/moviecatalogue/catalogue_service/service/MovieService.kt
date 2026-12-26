@@ -5,6 +5,8 @@ import com.moviecatalogue.catalogue_service.entity.Movie
 import com.moviecatalogue.catalogue_service.entity.MovieStatus
 import com.moviecatalogue.catalogue_service.exception.InvalidInputException
 import com.moviecatalogue.catalogue_service.exception.NotFoundException
+import com.moviecatalogue.catalogue_service.helper.Paging
+import com.moviecatalogue.catalogue_service.helper.Parsing
 import com.moviecatalogue.catalogue_service.model.MovieInput
 import com.moviecatalogue.catalogue_service.model.MovieListQuery
 import com.moviecatalogue.catalogue_service.model.MovieSortField
@@ -20,7 +22,6 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDate
 import java.time.Clock
-import java.time.format.DateTimeParseException
 import java.util.UUID
 
 @Service
@@ -32,8 +33,6 @@ class MovieService(
     companion object {
         const val MAX_TITLE_LENGTH = 255
         const val MAX_DESCRIPTION_LENGTH = 5000
-        const val DEFAULT_PAGE_SIZE = 10
-        const val MAX_PAGE_SIZE = 100
     }
 
     private data class ValidMovie(
@@ -62,17 +61,15 @@ class MovieService(
 
     @Transactional(readOnly = true)
     fun getMovie(id: String): Movie =
-        movieRepository.findWithGenresById(parseUuid(id, "id"))
+        movieRepository.findWithGenresById(Parsing.parseUuid(id, "id"))
             ?: throw NotFoundException("movie not found: $id")
 
     @Transactional(readOnly = true)
     fun listMovies(query: MovieListQuery): PageResult<Movie> {
-        if (query.page < 0) throw InvalidInputException("page must not be negative")
-        if (query.size < 0) throw InvalidInputException("size must not be negative")
-        val size = if (query.size == 0) DEFAULT_PAGE_SIZE else minOf(query.size, MAX_PAGE_SIZE)
+        val size = Paging.effectiveSize(query.page, query.size)
 
         var spec: Specification<Movie> = Specification { _, _, cb -> cb.conjunction() }
-        query.genreId?.let { spec = spec.and(hasGenre(parseUuid(it, "genre_id"))) }
+        query.genreId?.let { spec = spec.and(hasGenre(Parsing.parseUuid(it, "genre_id"))) }
         query.status?.let { spec = spec.and(hasStatus(it)) }
 
         val page = movieRepository.findAll(spec, PageRequest.of(query.page, size, sortFor(query)))
@@ -83,7 +80,7 @@ class MovieService(
 
     @Transactional
     fun updateMovie(id: String, input: MovieInput): Movie {
-        val movieId = parseUuid(id, "id")
+        val movieId = Parsing.parseUuid(id, "id")
         val valid = validate(input)
 
         val movie = movieRepository.findWithGenresById(movieId)
@@ -101,10 +98,10 @@ class MovieService(
 
         return movieRepository.saveAndFlush(movie)
     }
-    
+
     @Transactional
     fun deleteMovie(id: String): UUID? {
-        val movie = movieRepository.findById(parseUuid(id, "id"))
+        val movie = movieRepository.findById(Parsing.parseUuid(id, "id"))
             .orElseThrow { NotFoundException("movie not found: $id") }
         val movieArtId = movie.movieArtId
 
@@ -130,26 +127,20 @@ class MovieService(
             throw InvalidInputException("duration must be greater than 0")
         }
 
-        val releaseDate = input.releaseDate?.let {
-            try {
-                LocalDate.parse(it)
-            } catch (e: DateTimeParseException) {
-                throw InvalidInputException("release_date must be in yyyy-MM-dd format")
-            }
-        }
+        val releaseDate = input.releaseDate?.let { Parsing.parseIsoDate(it, "release_date") }
 
         return ValidMovie(
             title = title,
             description = description,
             duration = input.duration,
-            movieArtId = input.movieArtId?.let { parseUuid(it, "movie_art_id") },
+            movieArtId = input.movieArtId?.let { Parsing.parseUuid(it, "movie_art_id") },
             releaseDate = releaseDate,
             genres = resolveGenres(input.genreIds),
         )
     }
 
     private fun resolveGenres(genreIds: List<String>): List<Genre> {
-        val ids = genreIds.map { parseUuid(it, "genre_ids") }.distinct()
+        val ids = genreIds.map { Parsing.parseUuid(it, "genre_ids") }.distinct()
         if (ids.isEmpty()) return emptyList()
 
         val genres = genreRepository.findAllById(ids)
@@ -157,13 +148,6 @@ class MovieService(
         if (unknown.isNotEmpty()) throw InvalidInputException("unknown genre ids: $unknown")
         return genres
     }
-
-    private fun parseUuid(value: String, field: String): UUID =
-        try {
-            UUID.fromString(value)
-        } catch (e: IllegalArgumentException) {
-            throw InvalidInputException("$field is not a valid id: $value")
-        }
 
     private fun hasGenre(genreId: UUID) = Specification<Movie> { root, _, cb ->
         cb.equal(root.join<Movie, Genre>("genres").get<UUID>("id"), genreId)

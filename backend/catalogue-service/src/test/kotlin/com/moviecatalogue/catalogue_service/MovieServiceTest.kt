@@ -7,6 +7,7 @@ import com.moviecatalogue.catalogue_service.entity.MovieStatus
 import com.moviecatalogue.catalogue_service.entity.Person
 import com.moviecatalogue.catalogue_service.exception.InvalidInputException
 import com.moviecatalogue.catalogue_service.exception.NotFoundException
+import com.moviecatalogue.catalogue_service.helper.Paging
 import com.moviecatalogue.catalogue_service.repository.GenreRepository
 import com.moviecatalogue.catalogue_service.repository.MovieCreditRepository
 import com.moviecatalogue.catalogue_service.repository.PersonRepository
@@ -179,7 +180,7 @@ class MovieServiceTest(
 
             val result = movieService.listMovies(query(size = 0))
 
-            assertEquals(MovieService.DEFAULT_PAGE_SIZE, result.size)
+            assertEquals(Paging.DEFAULT_PAGE_SIZE, result.size)
             assertEquals(10, result.items.size)
             assertEquals(12L, result.totalItems)
             assertEquals(2, result.totalPages)
@@ -199,7 +200,7 @@ class MovieServiceTest(
         fun `should cap the page size at the maximum`() {
             val result = movieService.listMovies(query(size = 1000))
 
-            assertEquals(MovieService.MAX_PAGE_SIZE, result.size)
+            assertEquals(Paging.MAX_PAGE_SIZE, result.size)
         }
 
         @Test
