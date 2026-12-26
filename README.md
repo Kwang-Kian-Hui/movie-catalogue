@@ -44,6 +44,29 @@ I have designed the db based on the following design rules:
 5) The movie_art_id in movie table is not a foreign key, it is simply the id to retrieve the file from seaweedfs s3 storage
 
 
+## Seed Data
+The following data are loaded into the postgres db tables and images are uploaded into seaweedfs's movie-artwork bucket on startup:
+1) On catalogue-service startup, flyway runs the db migrations scripts in:
+```
+backend/catalogue-service/src/main/resources/db/migration/V1__create_schema.sql
+backend/catalogue-service/src/main/resources/db/migration/V2__seed_genres.sql
+backend/catalogue-service/src/main/resources/db/seed/R__demo_data.sql
+```
+The first script creates the movie, genre, movie_genre, person and movie_credit db tables, along with their foreign key constraints and indexes. These indexes support lookups in reverse direction (e.g. get movies by genre, get credits by person).
+
+The second script creates some preconfigured genres for movies in the app. As I am not implementing a CRUD for genres, I am preloading some at startup.
+
+The third script loads some seed data in all the tables so that we have something to work with on startup. We do not need to manually upload on startup to start testing functionalities
+
+The preloaded data follows these id formats just to facilitate easier testing:
+10000000-0000-0000-0000-0000000000XX - movies
+20000000-0000-0000-0000-0000000000XX - persons
+30000000-0000-0000-0000-0000000000XX - genres
+a0000000-0000-0000-0000-0000000000XX - artworks
+
+2) Concurrently, when seaweedfs's container becomes "healthy", a script will trigger to create the s3 bucket called movie-artwork in seaweedfs, followed by a preloading of 10 movie images that I have included.
+
+
 ## Pages
 In this section I have listed down the UI pages that I plan to develop with their respective functionalities
 
