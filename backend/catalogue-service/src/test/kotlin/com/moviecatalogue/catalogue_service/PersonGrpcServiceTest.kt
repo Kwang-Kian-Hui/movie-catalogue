@@ -8,6 +8,8 @@ import com.moviecatalogue.catalogue.v1.ListPeopleRequest
 import com.moviecatalogue.catalogue.v1.ListPeopleResponse
 import com.moviecatalogue.catalogue.v1.MovieCreditRole as MovieCreditRoleProto
 import com.moviecatalogue.catalogue.v1.PageRequest
+import com.moviecatalogue.catalogue.v1.UpdatePersonRequest
+import com.moviecatalogue.catalogue.v1.UpdatePersonResponse
 import com.moviecatalogue.catalogue_service.fakes.RecordingObserver
 import com.moviecatalogue.catalogue_service.grpc.PersonGrpcService
 import com.moviecatalogue.catalogue_service.repository.PersonRepository
@@ -117,5 +119,33 @@ class PersonGrpcServiceTest(
         )
 
         assertEquals(Status.Code.INVALID_ARGUMENT, codeOf(observer))
+    }
+
+    @Test
+    fun `should update a person and return the new values`() {
+        val id =
+            create(CreatePersonRequest.newBuilder().setName("Nolan").setDescription("Old")).values.single().person.id
+        val observer = RecordingObserver<UpdatePersonResponse>()
+
+        grpcService.updatePerson(
+            UpdatePersonRequest.newBuilder().setId(id).setName("Christopher Nolan").build(),
+            observer,
+        )
+
+        val person = observer.values.single().person
+        assertEquals("Christopher Nolan", person.name)
+        assertFalse(person.hasDescription()) 
+    }
+
+    @Test
+    fun `should return NOT_FOUND when updating a person that does not exist`() {
+        val observer = RecordingObserver<UpdatePersonResponse>()
+
+        grpcService.updatePerson(
+            UpdatePersonRequest.newBuilder().setId(UUID.randomUUID().toString()).setName("Anyone").build(),
+            observer,
+        )
+
+        assertEquals(Status.Code.NOT_FOUND, codeOf(observer))
     }
 }

@@ -7,6 +7,8 @@ import com.moviecatalogue.catalogue.v1.GetPersonResponse
 import com.moviecatalogue.catalogue.v1.ListPeopleRequest
 import com.moviecatalogue.catalogue.v1.ListPeopleResponse
 import com.moviecatalogue.catalogue.v1.PersonServiceGrpc
+import com.moviecatalogue.catalogue.v1.UpdatePersonRequest
+import com.moviecatalogue.catalogue.v1.UpdatePersonResponse
 import com.moviecatalogue.catalogue_service.model.PersonListQuery
 import com.moviecatalogue.catalogue_service.service.PersonService
 import io.grpc.stub.StreamObserver
@@ -48,6 +50,15 @@ class PersonGrpcService(
         ListPeopleResponse.newBuilder()
             .addAllPeople(result.items.map { it.toProto() })
             .setPageInfo(result.toPageInfo())
+            .build()
+    }
+
+    override fun updatePerson(
+        request: UpdatePersonRequest,
+        observer: StreamObserver<UpdatePersonResponse>,
+    ) = reply(observer) {
+        UpdatePersonResponse.newBuilder()
+            .setPerson(personService.updatePerson(request.id, request.toInput()).toProto())
             .build()
     }
 }

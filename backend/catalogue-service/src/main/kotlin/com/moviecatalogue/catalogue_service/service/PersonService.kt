@@ -62,6 +62,21 @@ class PersonService(
         return PageResult(page.content, query.page, size, page.totalElements, page.totalPages)
     }
 
+    @Transactional
+    fun updatePerson(id: String, input: PersonInput): Person {
+        val personId = Parsing.parseUuid(id, "id")
+        val valid = validate(input)
+
+        val person = personRepository.findById(personId)
+            .orElseThrow { NotFoundException("person not found: $id") }
+
+        person.name = valid.name
+        person.description = valid.description
+        person.birthDate = valid.birthDate
+        person.updatedAt = clock.instant()
+
+        return personRepository.saveAndFlush(person)
+    }
     private fun hasCreditAs(role: MovieCreditRole) = Specification<Person> { root, query, cb ->
         val credits = query!!.subquery(UUID::class.java)
         val credit = credits.from(MovieCredit::class.java)

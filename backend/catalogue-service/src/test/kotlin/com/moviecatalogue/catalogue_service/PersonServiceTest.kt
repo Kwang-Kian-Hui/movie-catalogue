@@ -229,4 +229,78 @@ class PersonServiceTest(
             assertTrue(personService.listPeople(query(role = MovieCreditRole.ACTOR)).items.isEmpty())
         }
     }
+
+    @Nested
+    inner class UpdatePerson {
+        @Test
+        fun `should replace every field`() {
+            val created = personService.createPerson(
+                input(description = "Old", birthDate = "1970-07-30"),
+            )
+
+            val updated = personService.updatePerson(
+                created.id.toString(),
+                input(name = "Emma Thomas", description = "New", birthDate = "1971-12-09"),
+            )
+
+            assertEquals("Emma Thomas", updated.name)
+            assertEquals("New", updated.description)
+            assertEquals(LocalDate.of(1971, 12, 9), updated.birthDate)
+        }
+
+        @Test
+        fun `should clear optional fields that are left out`() {
+            val created = personService.createPerson(input(description = "Old", birthDate = "1970-07-30"))
+
+            val updated = personService.updatePerson(created.id.toString(), input(description = null, birthDate = null))
+
+            assertNull(updated.description)
+            assertNull(updated.birthDate)
+        }
+
+        @Test
+        fun `should move updated at forward and keep created at`() {
+            val created = personService.createPerson(input())
+            val createdAt = created.createdAt
+            val before = created.updatedAt
+            Thread.sleep(5) // make sure the clock has moved on
+
+            val updated = personService.updatePerson(created.id.toString(), input(name = "Renamed"))
+
+            assertTrue(updated.updatedAt.isAfter(before))
+            assertEquals(createdAt, updated.createdAt)
+        }
+
+        @Test
+        fun `should leave the person unchanged when validation fails`() {
+            val created = personService.createPerson(input(name = "Original"))
+
+            assertFailsWith<InvalidInputException> {
+                personService.updatePerson(created.id.toString(), input(name = "Changed", birthDate = "2999-01-01"))
+            }
+
+            assertEquals("Original", personService.getPerson(created.id.toString()).name)
+        }
+
+        @Test
+        fun `should reject a blank name`() {
+            val created = personService.createPerson(input())
+
+            assertFailsWith<InvalidInputException> {
+                personService.updatePerson(created.id.toString(), input(name = "  "))
+            }
+        }
+
+        @Test
+        fun `should throw not found for a person that does not exist`() {
+            assertFailsWith<NotFoundException> {
+                personService.updatePerson(UUID.randomUUID().toString(), input())
+            }
+        }
+
+        @Test
+        fun `should reject an id that is not a uuid`() {
+            assertFailsWith<InvalidInputException> { personService.updatePerson("abc", input()) }
+        }
+    }
 }

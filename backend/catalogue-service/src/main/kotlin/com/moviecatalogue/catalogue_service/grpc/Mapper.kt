@@ -4,6 +4,7 @@ import com.google.protobuf.Timestamp
 import com.moviecatalogue.catalogue.v1.CreateMovieRequest
 import com.moviecatalogue.catalogue.v1.CreatePersonRequest
 import com.moviecatalogue.catalogue.v1.UpdateMovieRequest
+import com.moviecatalogue.catalogue.v1.UpdatePersonRequest
 import com.moviecatalogue.catalogue.v1.Genre as GenreProto
 import com.moviecatalogue.catalogue.v1.Movie as MovieProto
 import com.moviecatalogue.catalogue.v1.MovieCreditRole as MovieCreditRoleProto
@@ -129,6 +130,12 @@ fun MovieCreditRoleProto.toDomain(): MovieCreditRole = when (this) {
     MovieCreditRoleProto.UNRECOGNIZED,
         -> throw InvalidInputException("role must be specified")
 }
+
+fun UpdatePersonRequest.toInput() = PersonInput(
+    name = name,
+    description = if (hasDescription()) description else null,
+    birthDate = if (hasBirthDate()) birthDate else null,
+)
 
 private fun Instant.toTimestamp(): Timestamp =
     Timestamp.newBuilder().setSeconds(epochSecond).setNanos(nano).build()
