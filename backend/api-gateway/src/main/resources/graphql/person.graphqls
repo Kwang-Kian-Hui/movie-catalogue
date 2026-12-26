@@ -1,0 +1,42 @@
+enum MovieCreditRole {
+    ACTOR
+    DIRECTOR
+    WRITER
+    PRODUCER
+}
+
+type Person {
+    id: ID!
+    name: String!
+    birthDate: String
+    description: String
+    credits: [PersonCredit!]!
+}
+
+type PersonPage {
+    items: [Person!]!
+    pageInfo: PageInfo!
+}
+
+type MovieCredit {
+    id: ID!
+    role: MovieCreditRole!
+    characterName: String
+    person: Person!
+}
+
+type PersonCredit {
+    id: ID!
+    role: MovieCreditRole!
+    characterName: String
+    movie: Movie!
+}
+
+extend type Query {
+    person(id: ID!): Person
+    people(page: Int! = 0, size: Int, role: MovieCreditRole): PersonPage!
+}
+
+extend type Movie {
+    credits(role: MovieCreditRole): [MovieCredit!]!
+}

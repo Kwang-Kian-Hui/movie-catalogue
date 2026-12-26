@@ -1,6 +1,8 @@
 package com.moviecatalogue.api_gateway.fakes
 
+import com.moviecatalogue.catalogue.v1.MovieCreditServiceGrpc
 import com.moviecatalogue.catalogue.v1.MovieServiceGrpc
+import com.moviecatalogue.catalogue.v1.PersonServiceGrpc
 import com.moviecatalogue.media.v1.MediaServiceGrpc
 import io.grpc.ManagedChannel
 import io.grpc.Server
@@ -17,13 +19,26 @@ class FakeGrpcConfig {
     fun fakeMovieService() = FakeMovieService()
 
     @Bean
+    fun fakePersonService() = FakePersonService()
+
+    @Bean
+    fun fakeMovieCreditService() = FakeMovieCreditService()
+
+    @Bean
     fun fakeMediaService() = FakeMediaService()
 
     @Bean(destroyMethod = "shutdownNow")
-    fun fakeGrpcServer(movieService: FakeMovieService, mediaService: FakeMediaService): Server =
+    fun fakeGrpcServer(
+        movieService: FakeMovieService,
+        personService: FakePersonService,
+        creditService: FakeMovieCreditService,
+        mediaService: FakeMediaService,
+    ): Server =
         InProcessServerBuilder.forName(serverName)
             .directExecutor()
             .addService(movieService)
+            .addService(personService)
+            .addService(creditService)
             .addService(mediaService)
             .build()
             .start()
@@ -34,6 +49,12 @@ class FakeGrpcConfig {
 
     @Bean
     fun movieStub(channel: ManagedChannel) = MovieServiceGrpc.newBlockingStub(channel)
+
+    @Bean
+    fun personStub(channel: ManagedChannel) = PersonServiceGrpc.newBlockingStub(channel)
+
+    @Bean
+    fun movieCreditStub(channel: ManagedChannel) = MovieCreditServiceGrpc.newBlockingStub(channel)
 
     @Bean
     fun mediaStub(channel: ManagedChannel) = MediaServiceGrpc.newBlockingStub(channel)
