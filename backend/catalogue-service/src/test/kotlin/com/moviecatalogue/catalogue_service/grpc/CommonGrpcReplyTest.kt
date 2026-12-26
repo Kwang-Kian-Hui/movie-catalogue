@@ -1,5 +1,6 @@
 package com.moviecatalogue.catalogue_service.grpc
 
+import com.moviecatalogue.catalogue_service.exception.AlreadyExistsException
 import com.moviecatalogue.catalogue_service.exception.FailedPreconditionException
 import com.moviecatalogue.catalogue_service.exception.InvalidInputException
 import com.moviecatalogue.catalogue_service.exception.NotFoundException
@@ -60,5 +61,12 @@ class CommonGrpcReplyTest {
 
         assertTrue(observer.values.isEmpty())
         assertFalse(observer.completed)
+    }
+    
+    @Test
+    fun `should map already exists to ALREADY_EXISTS`() {
+        reply(observer) { throw AlreadyExistsException("credit already exists") }
+
+        assertEquals(Status.Code.ALREADY_EXISTS, codeOf(observer))
     }
 }

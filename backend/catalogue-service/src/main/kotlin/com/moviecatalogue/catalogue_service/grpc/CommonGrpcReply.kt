@@ -1,5 +1,6 @@
 package com.moviecatalogue.catalogue_service.grpc
 
+import com.moviecatalogue.catalogue_service.exception.AlreadyExistsException
 import com.moviecatalogue.catalogue_service.exception.FailedPreconditionException
 import com.moviecatalogue.catalogue_service.exception.InvalidInputException
 import com.moviecatalogue.catalogue_service.exception.NotFoundException
@@ -22,6 +23,7 @@ fun <T> reply(observer: StreamObserver<T>, block: () -> T) {
 }
 
 internal fun Exception.toStatusException(): StatusRuntimeException = when (this) {
+    is AlreadyExistsException -> Status.ALREADY_EXISTS.withDescription(message).asRuntimeException()
     is InvalidInputException -> Status.INVALID_ARGUMENT.withDescription(message).asRuntimeException()
     is NotFoundException -> Status.NOT_FOUND.withDescription(message).asRuntimeException()
     is FailedPreconditionException -> Status.FAILED_PRECONDITION.withDescription(message).asRuntimeException()

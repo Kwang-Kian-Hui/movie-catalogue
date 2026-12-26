@@ -1,12 +1,14 @@
 package com.moviecatalogue.catalogue_service.grpc
 
 import com.google.protobuf.Timestamp
+import com.moviecatalogue.catalogue.v1.AddMovieCreditRequest
 import com.moviecatalogue.catalogue.v1.CreateMovieRequest
 import com.moviecatalogue.catalogue.v1.CreatePersonRequest
 import com.moviecatalogue.catalogue.v1.UpdateMovieRequest
 import com.moviecatalogue.catalogue.v1.UpdatePersonRequest
 import com.moviecatalogue.catalogue.v1.Genre as GenreProto
 import com.moviecatalogue.catalogue.v1.Movie as MovieProto
+import com.moviecatalogue.catalogue.v1.MovieCredit as MovieCreditProto
 import com.moviecatalogue.catalogue.v1.MovieCreditRole as MovieCreditRoleProto
 import com.moviecatalogue.catalogue.v1.MovieStatus as MovieStatusProto
 import com.moviecatalogue.catalogue.v1.MovieSortField as MovieSortFieldProto
@@ -15,10 +17,12 @@ import com.moviecatalogue.catalogue.v1.Person as PersonProto
 import com.moviecatalogue.catalogue.v1.SortDirection as SortDirectionProto
 import com.moviecatalogue.catalogue_service.entity.Genre
 import com.moviecatalogue.catalogue_service.entity.Movie
+import com.moviecatalogue.catalogue_service.entity.MovieCredit
 import com.moviecatalogue.catalogue_service.entity.MovieCreditRole
 import com.moviecatalogue.catalogue_service.entity.MovieStatus
 import com.moviecatalogue.catalogue_service.entity.Person
 import com.moviecatalogue.catalogue_service.exception.InvalidInputException
+import com.moviecatalogue.catalogue_service.model.MovieCreditInput
 import com.moviecatalogue.catalogue_service.model.MovieInput
 import com.moviecatalogue.catalogue_service.model.MovieSortField
 import com.moviecatalogue.catalogue_service.model.PageResult
@@ -135,6 +139,33 @@ fun UpdatePersonRequest.toInput() = PersonInput(
     name = name,
     description = if (hasDescription()) description else null,
     birthDate = if (hasBirthDate()) birthDate else null,
+)
+
+fun MovieCreditRole.toProto(): MovieCreditRoleProto = when (this) {
+    MovieCreditRole.ACTOR -> MovieCreditRoleProto.MOVIE_CREDIT_ROLE_ACTOR
+    MovieCreditRole.DIRECTOR -> MovieCreditRoleProto.MOVIE_CREDIT_ROLE_DIRECTOR
+    MovieCreditRole.WRITER -> MovieCreditRoleProto.MOVIE_CREDIT_ROLE_WRITER
+    MovieCreditRole.PRODUCER -> MovieCreditRoleProto.MOVIE_CREDIT_ROLE_PRODUCER
+}
+
+fun MovieCredit.toProto(withMovie: Boolean = false, withPerson: Boolean = false): MovieCreditProto {
+    val builder = MovieCreditProto.newBuilder()
+        .setId(requireNotNull(id).toString())
+        .setMovieId(requireNotNull(movie.id).toString())
+        .setPersonId(requireNotNull(person.id).toString())
+        .setRole(role.toProto())
+
+    characterName?.let { builder.setCharacterName(it) }
+    if (withMovie) builder.setMovie(movie.toProto())
+    if (withPerson) builder.setPerson(person.toProto())
+    return builder.build()
+}
+
+fun AddMovieCreditRequest.toInput() = MovieCreditInput(
+    movieId = movieId,
+    personId = personId,
+    role = role.toDomain(),
+    characterName = if (hasCharacterName()) characterName else null,
 )
 
 private fun Instant.toTimestamp(): Timestamp =
