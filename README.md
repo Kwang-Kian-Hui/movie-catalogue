@@ -74,18 +74,18 @@ In this section I have listed down the UI pages that I plan to develop with thei
 #### Movie Listings (Landing Page)
 This will be the landing page that shows all the latest airing movies in a carousel, followed by a movies listing that allows users to sort and filter through all movies. 
 
-Search:
-1) Title
-2) Casts (search by person's name)
-
 Sorts:
 1) Release Date
 2) Title
-3) Date Added (created_at)
+3) Date Added (ascending or descending)
 
 Filters:
 1) Movie Genre
-2) Movie Status (airing/cancelled/etc)
+2) Movie Status (airing/coming soon/cancelled/ended)
+
+
+#### Movie Detail
+This will allow users to view the movie's details, casts, creators, etc. An edit button will allow user to edit the movie.
 
 
 #### Create/Update Movie Page
@@ -94,12 +94,17 @@ This will allow users to create/update movies in the listing. Users will also be
 For editing of existing movies, a delete button will also be available to delete the listing.
 
 
+#### Cast and Creators Listings
+This will allow users to browse and search for their favourite casts and creators. 
+
+
+#### Person Detail
+This will allow users to view the person's details and films they are involved in.
+
+
 #### Create/Update Person Page
 This will allow users to create/update a person to be credited into a movie later on.
 
-
-#### Cast and Creators Listings
-This will allow users to browser and search for their favourite casts and creators. 
 
 Search:
 1) Name 
