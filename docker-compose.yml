@@ -129,6 +129,22 @@ services:
     ports:
       - "9091:9091"
 
+  api-gateway:
+    build:
+      context: .
+      dockerfile: backend/service.Dockerfile
+      args:
+        SERVICE: api-gateway
+    environment:
+      SERVER_PORT: ${API_GATEWAY_PORT:-8080}
+      CATALOGUE_GRPC_ADDRESS: catalogue-service:9091
+      MEDIA_GRPC_ADDRESS: media-service:9092
+    depends_on:
+      - catalogue-service
+      - media-service
+    ports:
+      - "${API_GATEWAY_PORT:-8080}:${API_GATEWAY_PORT:-8080}"
+
 volumes:
   postgres-data:
   seaweedfs-data:
