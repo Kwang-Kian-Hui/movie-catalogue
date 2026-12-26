@@ -1,0 +1,757 @@
+opencollection: 1.0.0
+info:
+  name: Movie Catalogue
+config:
+  protobuf:
+    protoFiles:
+      - type: file
+        path: ../contracts/src/main/protobuf/moviecatalogue/media/v1/media.proto
+      - type: file
+        path: ../contracts/src/main/protobuf/moviecatalogue/catalogue/v1/service.proto
+      - type: file
+        path: ../contracts/src/main/protobuf/moviecatalogue/catalogue/v1/common.proto
+      - type: file
+        path: ../contracts/src/main/protobuf/moviecatalogue/catalogue/v1/movie_credit.proto
+      - type: file
+        path: ../contracts/src/main/protobuf/moviecatalogue/catalogue/v1/movie.proto
+      - type: file
+        path: ../contracts/src/main/protobuf/moviecatalogue/catalogue/v1/person.proto
+    importPaths:
+      - path: ../contracts/src/main/protobuf
+  proxy:
+    inherit: true
+    config:
+      protocol: http
+      hostname: ''
+      port: ''
+      auth:
+        username: ''
+        password: ''
+      bypassProxy: ''
+items:
+  - info:
+      name: Movie Art
+      type: folder
+      seq: 1
+    request:
+      auth: inherit
+    items:
+      - info:
+          name: Delete Movie Art
+          type: grpc
+          seq: 12
+        grpc:
+          url: localhost:9092
+          method: /moviecatalogue.media.v1.MediaService/DeleteMovieArt
+          methodType: unary
+          message: '{ "movie_art_id": "a23f43ab-34c9-41d4-87fd-e38e2c5f98d0" }'
+          auth: inherit
+      - info:
+          name: Confirm Movie Art Upload
+          type: grpc
+          seq: 11
+        grpc:
+          url: localhost:9092
+          method: /moviecatalogue.media.v1.MediaService/ConfirmMovieArtUpload
+          methodType: unary
+          message: '{ "movie_art_id": "65b1f1ba-35e1-4393-b01c-47d5168bb9b1" }'
+          auth: inherit
+      - info:
+          name: Get Movie Art Download URL
+          type: grpc
+          seq: 13
+        grpc:
+          url: localhost:9092
+          method: /moviecatalogue.media.v1.MediaService/GetMovieArtDownloadUrl
+          methodType: unary
+          message: '{ "movie_art_id": "914731df-6ef2-4be6-bd6e-067ae777d732" }'
+          auth: inherit
+      - info:
+          name: Create Movie Art Upload Url
+          type: grpc
+          seq: 1
+        grpc:
+          url: localhost:9092
+          method: /moviecatalogue.media.v1.MediaService/CreateMovieArtUploadUrl
+          methodType: unary
+          message: '{ "content_type": "image/jpeg" }'
+          auth: inherit
+  - info:
+      name: Movie
+      type: folder
+      seq: 2
+    request:
+      auth: inherit
+    items:
+      - info:
+          name: Get Movie
+          type: grpc
+          seq: 2
+        grpc:
+          url: localhost:9091
+          method: /moviecatalogue.catalogue.v1.MovieService/GetMovie
+          methodType: unary
+          protoFilePath: ../contracts/src/main/protobuf/moviecatalogue/catalogue/v1/service.proto
+          message: |-
+            {
+              "id": "10000000-0000-0000-0000-00000000011"
+            }
+          auth: inherit
+      - info:
+          name: Create Movie
+          type: grpc
+          seq: 1
+        grpc:
+          url: localhost:9091
+          method: /moviecatalogue.catalogue.v1.MovieService/CreateMovie
+          methodType: unary
+          protoFilePath: ../contracts/src/main/protobuf/moviecatalogue/catalogue/v1/service.proto
+          message: |-
+            {
+              "title": "Inception",
+              "description": "A thief who steals secrets through dreams is given a chance to erase his past.",
+              "status": "MOVIE_STATUS_ENDED",
+              "duration": 148,
+              "release_date": "2010-07-16",
+              "genre_ids": [
+                "30000000-0000-0000-0000-000000000015",
+                "30000000-0000-0000-0000-000000000017"
+              ]
+            }
+          auth: inherit
+      - info:
+          name: List Movies
+          type: grpc
+          seq: 3
+        grpc:
+          url: localhost:9091
+          method: /moviecatalogue.catalogue.v1.MovieService/ListMovies
+          methodType: unary
+          protoFilePath: ../contracts/src/main/protobuf/moviecatalogue/catalogue/v1/service.proto
+          message: |-
+            {
+              "page": { "page": 0, "size": 10 },
+              "sort_field": "MOVIE_SORT_FIELD_TITLE",
+              "sort_direction": "SORT_DIRECTION_ASC"
+            }
+          auth: inherit
+      - info:
+          name: Update Movie
+          type: grpc
+          seq: 4
+        grpc:
+          url: localhost:9091
+          method: /moviecatalogue.catalogue.v1.MovieService/UpdateMovie
+          methodType: unary
+          protoFilePath: ../contracts/src/main/protobuf/moviecatalogue/catalogue/v1/service.proto
+          message: |-
+            {
+              "id": "10000000-0000-0000-0000-000000000011",
+              "title": "The Unfinished Symphony (Updated)",
+              "status": "MOVIE_STATUS_ENDED",
+              "description": "Fictional sample: a production that was cancelled before it was finished.",
+              "duration": 148,
+              "release_ate": "2010-07-16",
+              "movie_art_id": "a0000000-0000-0000-0000-000000000001",
+              "genre_ids": [
+                "30000000-0000-0000-0000-000000000008"
+              ]
+            }
+          auth: inherit
+      - info:
+          name: Delete Movie
+          type: grpc
+          seq: 5
+        grpc:
+          url: localhost:9091
+          method: /moviecatalogue.catalogue.v1.MovieService/DeleteMovie
+          methodType: unary
+          protoFilePath: ../contracts/src/main/protobuf/moviecatalogue/catalogue/v1/service.proto
+          message: |-
+            {
+              "id": "10000000-0000-0000-0000-00000000008"
+            }
+          auth: inherit
+  - info:
+      name: Person
+      type: folder
+      seq: 3
+    request:
+      auth: inherit
+    items:
+      - info:
+          name: Delete Person
+          type: grpc
+          seq: 5
+        grpc:
+          url: localhost:9091
+          method: /moviecatalogue.catalogue.v1.PersonService/DeletePerson
+          methodType: unary
+          protoFilePath: ../contracts/src/main/protobuf/moviecatalogue/catalogue/v1/service.proto
+          message: |-
+            {
+              "id": "f8ebc05d-dd5e-45a3-8104-8919cbfe0bff"
+            }
+          auth: inherit
+      - info:
+          name: List Person
+          type: grpc
+          seq: 2
+        grpc:
+          url: localhost:9091
+          method: /moviecatalogue.catalogue.v1.PersonService/ListPeople
+          methodType: unary
+          protoFilePath: ../contracts/src/main/protobuf/moviecatalogue/catalogue/v1/service.proto
+          message: |-
+            {
+              "page": { "page": 0, "size": 10 }
+            }
+          auth: inherit
+      - info:
+          name: Get Person
+          type: grpc
+          seq: 3
+        grpc:
+          url: localhost:9091
+          method: /moviecatalogue.catalogue.v1.PersonService/GetPerson
+          methodType: unary
+          protoFilePath: ../contracts/src/main/protobuf/moviecatalogue/catalogue/v1/service.proto
+          message: '{ "id": "20000000-0000-0000-0000-000000000001" }'
+          auth: inherit
+      - info:
+          name: Create Person
+          type: grpc
+          seq: 1
+        grpc:
+          url: localhost:9091
+          method: /moviecatalogue.catalogue.v1.PersonService/CreatePerson
+          methodType: unary
+          protoFilePath: ../contracts/src/main/protobuf/moviecatalogue/catalogue/v1/service.proto
+          message: |-
+            {
+              "name": "Christopher Nolan",
+              "birth_date": "1970-07-30",
+              "description": "British-American film director"
+            }
+          auth: inherit
+      - info:
+          name: Update Person
+          type: grpc
+          seq: 4
+        grpc:
+          url: localhost:9091
+          method: /moviecatalogue.catalogue.v1.PersonService/UpdatePerson
+          methodType: unary
+          protoFilePath: ../contracts/src/main/protobuf/moviecatalogue/catalogue/v1/service.proto
+          message: |-
+            {
+              "id": "20000000-0000-0000-0000-000000000001",
+              "name": "Christopher Nolan",
+              "birth_date": "1970-07-30",
+              "description": "Updated description"
+            }
+          auth: inherit
+  - info:
+      name: Genre
+      type: folder
+      seq: 4
+    request:
+      auth: inherit
+    items:
+      - info:
+          name: List Genre
+          type: grpc
+          seq: 1
+        grpc:
+          url: localhost:9091
+          method: /moviecatalogue.catalogue.v1.MovieService/ListGenres
+          methodType: unary
+          message: '{}'
+          auth: inherit
+  - info:
+      name: MovieCredits
+      type: folder
+      seq: 5
+    request:
+      auth: inherit
+    items:
+      - info:
+          name: List Movie Credits
+          type: grpc
+          seq: 6
+        grpc:
+          url: localhost:9091
+          method: /moviecatalogue.catalogue.v1.MovieCreditService/ListMovieCredits
+          methodType: unary
+          protoFilePath: ../contracts/src/main/protobuf/moviecatalogue/catalogue/v1/service.proto
+          message: |-
+            {
+              "movie_id": "10000000-0000-0000-0000-000000000001",
+              "role": "MOVIE_CREDIT_ROLE_ACTOR"
+            }
+          auth: inherit
+      - info:
+          name: List Person Credits
+          type: grpc
+          seq: 2
+        grpc:
+          url: localhost:9091
+          method: /moviecatalogue.catalogue.v1.MovieCreditService/ListPersonCredits
+          methodType: unary
+          protoFilePath: ../contracts/src/main/protobuf/moviecatalogue/catalogue/v1/service.proto
+          message: |-
+            {
+              "person_id": "20000000-0000-0000-0000-000000000001"
+            }
+          auth: inherit
+      - info:
+          name: Add Movie Credit
+          type: grpc
+          seq: 3
+        grpc:
+          url: localhost:9091
+          method: /moviecatalogue.catalogue.v1.MovieCreditService/AddMovieCredit
+          methodType: unary
+          protoFilePath: ../contracts/src/main/protobuf/moviecatalogue/catalogue/v1/service.proto
+          message: |-
+            {
+              "movie_id": "10000000-0000-0000-0000-000000000010",
+              "person_id": "20000000-0000-0000-0000-000000000012",
+              "role": "MOVIE_CREDIT_ROLE_DIRECTOR"
+            }
+          auth: inherit
+      - info:
+          name: Update Movie Credit
+          type: grpc
+          seq: 4
+        grpc:
+          url: localhost:9091
+          method: /moviecatalogue.catalogue.v1.MovieCreditService/UpdateMovieCredit
+          methodType: unary
+          protoFilePath: ../contracts/src/main/protobuf/moviecatalogue/catalogue/v1/service.proto
+          message: |-
+            {
+              "id": "f2ae061b-3344-4d32-b06f-9fb2bc81ed6b",
+              "role": "MOVIE_CREDIT_ROLE_ACTOR",
+              "character_name": "Arthur Morgan"
+            }
+          auth: inherit
+      - info:
+          name: Delete Movie Credit
+          type: grpc
+          seq: 5
+        grpc:
+          url: localhost:9091
+          method: /moviecatalogue.catalogue.v1.MovieCreditService/DeleteMovieCredit
+          methodType: unary
+          protoFilePath: ../contracts/src/main/protobuf/moviecatalogue/catalogue/v1/service.proto
+          message: |-
+            {
+              "id": "f2ae061b-3344-4d32-b06f-9fb2bc81ed6b"
+            }
+          auth: inherit
+      - info:
+          name: Search Movies and People
+          type: grpc
+          seq: 6
+        grpc:
+          url: localhost:9091
+          method: /moviecatalogue.catalogue.v1.SearchService/Search
+          methodType: unary
+          protoFilePath: ../contracts/src/main/protobuf/moviecatalogue/catalogue/v1/service.proto
+          message: |-
+            {
+              "query": "No"
+            }
+          auth: inherit
+  - info:
+      name: GraphQL
+      type: folder
+      seq: 6
+    request:
+      auth: inherit
+    items:
+      - info:
+          name: Genres and Movies
+          type: folder
+          seq: 1
+        request:
+          auth: inherit
+        items:
+          - info:
+              name: Get Genre And Movie Name
+              type: graphql
+              seq: 1
+            graphql:
+              url: http://localhost:8080/graphiql
+              method: GET
+              body:
+                query: |-
+                  {
+                    genres { id name }
+                    movies(size: 3, sortField: TITLE, sortDirection: ASC) {
+                      items { id title status releaseDate artUrl genres { name } }
+                      pageInfo { page size totalItems totalPages }
+                    }
+                  }
+                variables: ''
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: Get People List
+              type: graphql
+              seq: 2
+            graphql:
+              url: http://localhost:8080/graphiql
+              method: GET
+              body:
+                query: |-
+                  {
+                    people(role: ACTOR) {
+                      items { id name birthDate }
+                      pageInfo { page size totalItems totalPages }
+                    }
+                  }
+                variables: ''
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: Get Movie Cast And Crew
+              type: graphql
+              seq: 3
+            graphql:
+              url: http://localhost:8080/graphiql
+              method: GET
+              body:
+                query: |-
+                  {
+                    movie(id: "10000000-0000-0000-0000-000000000001") {
+                      title
+                      credits {
+                        role
+                        characterName
+                        person { id name }
+                      }
+                    }
+                  }
+                variables: ''
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: Get Person Detail
+              type: graphql
+              seq: 4
+            graphql:
+              url: http://localhost:8080/graphiql
+              method: GET
+              body:
+                query: |-
+                  {
+                    person(id: "20000000-0000-0000-0000-000000000001") {
+                      name
+                      birthDate
+                      description
+                      credits {
+                        role
+                        characterName
+                        movie { id title releaseDate artUrl }
+                      }
+                    }
+                  }
+                variables: ''
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: Search Movies and People
+              type: graphql
+              seq: 5
+            graphql:
+              url: http://localhost:8080/graphiql
+              method: GET
+              body:
+                query: |-
+                  {
+                    search(query: "a", limit: 3) {
+                      movies { id title artUrl genres { name } }
+                      people { id name credits { role movie { title } } }
+                    }
+                  }
+                variables: ''
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: Create Art Upload URL
+              type: graphql
+              seq: 6
+            graphql:
+              url: http://localhost:8080/graphiql
+              method: GET
+              body:
+                query: |-
+                  mutation {
+                    createMovieArtUploadUrl(contentType: "image/jpeg") {
+                      movieArtId
+                      uploadUrl
+                      expiresInSeconds
+                    }
+                  }
+                variables: ''
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: Create Movie
+              type: graphql
+              seq: 7
+            graphql:
+              url: http://localhost:8080/graphiql
+              method: GET
+              body:
+                query: |-
+                  mutation {
+                    createMovie(input: {
+                      title: "My Test Movie"
+                      status: AIRING
+                      duration: 120
+                      releaseDate: "2026-01-01"
+                      movieArtId: "a0000000-0000-0000-0000-000000000002"
+                      genreIds: ["30000000-0000-0000-0000-000000000002"]
+                    }) { id title movieArtId artUrl genres { name } }
+                  }
+                variables: ''
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: Update Movie
+              type: graphql
+              seq: 8
+            graphql:
+              url: http://localhost:8080/graphiql
+              method: GET
+              body:
+                query: |-
+                  mutation {
+                    updateMovie(
+                      id: "09a4c855-6405-41fc-8d9c-5d9a37eb4e09"
+                      input: {
+                        title: "New Test Title Movie"
+                        status: AIRING
+                        duration: 120
+                        releaseDate: "2026-01-01"
+                        movieArtId: "a0000000-0000-0000-0000-000000000002"
+                        genreIds: ["30000000-0000-0000-0000-000000000002"]
+                      }
+                    ) { id title movieArtId artUrl genres { name } }
+                  }
+                variables: ''
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: Delete Movie
+              type: graphql
+              seq: 9
+            graphql:
+              url: http://localhost:8080/graphiql
+              method: GET
+              body:
+                query: |-
+                  mutation {
+                    deleteMovie(
+                      id: "09a4c855-6405-41fc-8d9c-5d9a37eb4e09"
+                    ) { id title movieArtId artUrl genres { name } }
+                  }
+                variables: ''
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: Create Person
+              type: graphql
+              seq: 10
+            graphql:
+              url: http://localhost:8080/graphiql
+              method: GET
+              body:
+                query: |-
+                  mutation {
+                    createPerson(input: {
+                      name: "Test Person"
+                      birthDate: "1990-05-01"
+                      description: "Created from the gateway"
+                    }) { id name birthDate description }
+                  }
+                variables: ''
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: Update Person
+              type: graphql
+              seq: 11
+            graphql:
+              url: http://localhost:8080/graphiql
+              method: GET
+              body:
+                query: |-
+                  mutation {
+                    updatePerson(
+                      id: "a84ffc09-4172-4429-a441-374bca0c21e4"
+                      input: {
+                        name: "Test Person Updated"
+                        birthDate: "1990-05-01"
+                        description: "Updated from the gateway"
+                      }
+                    ) { id name birthDate description }
+                  }
+                variables: ''
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: Delete Person
+              type: graphql
+              seq: 12
+            graphql:
+              url: http://localhost:8080/graphiql
+              method: GET
+              body:
+                query: |-
+                  mutation {
+                    deletePerson(id: "a84ffc09-4172-4429-a441-374bca0c21e4")
+                  }
+                variables: ''
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: Create Movie Credit
+              type: graphql
+              seq: 13
+            graphql:
+              url: http://localhost:8080/graphiql
+              method: GET
+              body:
+                query: |-
+                  mutation {
+                    addMovieCredit(
+                      movieId: "10000000-0000-0000-0000-000000000005"
+                      personId: "20000000-0000-0000-0000-000000000002"
+                      role: ACTOR
+                      characterName: "Test Character"
+                    ) { id movieId personId role characterName }
+                  }
+                variables: ''
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: Update Movie Credit
+              type: graphql
+              seq: 14
+            graphql:
+              url: http://localhost:8080/graphiql
+              method: GET
+              body:
+                query: |-
+                  mutation {
+                    updateMovieCredit(
+                      id: "856a05f4-7073-41ef-9d61-ef3de4d1a266"
+                      role: ACTOR
+                      characterName: "Renamed Character"
+                    ) { id role characterName }
+                  }
+                variables: ''
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: Delete Movie Credit
+              type: graphql
+              seq: 15
+            graphql:
+              url: http://localhost:8080/graphiql
+              method: GET
+              body:
+                query: |-
+                  mutation {
+                    deleteMovieCredit(id: "856a05f4-7073-41ef-9d61-ef3de4d1a266")
+                  }
+                variables: ''
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+bundled: true
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git
+    exportedAt: '2026-12-26T16:54:42.385Z'
+    exportedUsing: Bruno
