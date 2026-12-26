@@ -2,11 +2,15 @@ package com.moviecatalogue.catalogue_service
 
 import com.moviecatalogue.catalogue.v1.AddMovieCreditRequest
 import com.moviecatalogue.catalogue.v1.AddMovieCreditResponse
+import com.moviecatalogue.catalogue.v1.DeleteMovieCreditRequest
+import com.moviecatalogue.catalogue.v1.DeleteMovieCreditResponse
 import com.moviecatalogue.catalogue.v1.ListMovieCreditsRequest
 import com.moviecatalogue.catalogue.v1.ListMovieCreditsResponse
 import com.moviecatalogue.catalogue.v1.ListPersonCreditsRequest
 import com.moviecatalogue.catalogue.v1.ListPersonCreditsResponse
 import com.moviecatalogue.catalogue.v1.MovieCreditRole as MovieCreditRoleProto
+import com.moviecatalogue.catalogue.v1.UpdateMovieCreditRequest
+import com.moviecatalogue.catalogue.v1.UpdateMovieCreditResponse
 import com.moviecatalogue.catalogue_service.entity.Movie
 import com.moviecatalogue.catalogue_service.entity.MovieStatus
 import com.moviecatalogue.catalogue_service.entity.Person
@@ -65,6 +69,18 @@ class MovieCreditGrpcServiceTest(
         character?.let { request.setCharacterName(it) }
         val observer = RecordingObserver<AddMovieCreditResponse>()
         grpcService.addMovieCredit(request.build(), observer)
+        return observer
+    }
+
+    private fun update(
+        id: String,
+        role: MovieCreditRoleProto,
+        character: String?
+    ): RecordingObserver<UpdateMovieCreditResponse> {
+        val request = UpdateMovieCreditRequest.newBuilder().setId(id).setRole(role)
+        character?.let { request.setCharacterName(it) }
+        val observer = RecordingObserver<UpdateMovieCreditResponse>()
+        grpcService.updateMovieCredit(request.build(), observer)
         return observer
     }
 
@@ -165,6 +181,85 @@ class MovieCreditGrpcServiceTest(
 
         grpcService.listMovieCredits(
             ListMovieCreditsRequest.newBuilder().setMovieId(UUID.randomUUID().toString()).build(), observer
+        )
+
+        assertEquals(Status.Code.NOT_FOUND, codeOf(observer))
+    }
+
+    @Test
+    fun `should update a credit and return it with the movie genres and person`() {
+        val creditId = add(movie(genre = "Drama"), person("DiCaprio"), character = "Cobb").values.single().credit.id
+
+        val observer = update(creditId, MovieCreditRoleProto.MOVIE_CREDIT_ROLE_ACTOR, "Dom Cobb")
+
+        val credit = observer.values.single().credit
+        assertEquals("Dom Cobb", credit.characterName)
+        assertEquals("DiCaprio", credit.person.name)
+        assertEquals(listOf("Drama"), credit.movie.genresList.map { it.name })
+    }
+
+    @Test
+    fun `should clear the character when an actor becomes a director`() {
+        val creditId = add(movie(), person(), character = "Cobb").values.single().credit.id
+
+        val credit = update(creditId, MovieCreditRoleProto.MOVIE_CREDIT_ROLE_DIRECTOR, null).values.single().credit
+
+        assertEquals(MovieCreditRoleProto.MOVIE_CREDIT_ROLE_DIRECTOR, credit.role)
+        assertFalse(credit.hasCharacterName())
+    }
+
+    @Test
+    fun `should return ALREADY_EXISTS when an update duplicates another credit`() {
+        val movie = movie()
+        val person = person()
+        add(movie, person, character = "Twin A")
+        val secondId = add(movie, person, character = "Twin B").values.single().credit.id
+
+        val observer = update(secondId, MovieCreditRoleProto.MOVIE_CREDIT_ROLE_ACTOR, "Twin A")
+
+        assertEquals(Status.Code.ALREADY_EXISTS, codeOf(observer))
+    }
+
+    @Test
+    fun `should reject an update with an unspecified role`() {
+        val creditId = add(movie(), person()).values.single().credit.id
+
+        val observer = update(creditId, MovieCreditRoleProto.MOVIE_CREDIT_ROLE_UNSPECIFIED, null)
+
+        assertEquals(Status.Code.INVALID_ARGUMENT, codeOf(observer))
+    }
+
+    @Test
+    fun `should return NOT_FOUND when updating a credit that does not exist`() {
+        val observer = update(UUID.randomUUID().toString(), MovieCreditRoleProto.MOVIE_CREDIT_ROLE_ACTOR, null)
+
+        assertEquals(Status.Code.NOT_FOUND, codeOf(observer))
+    }
+
+    @Test
+    fun `should delete a credit`() {
+        val movie = movie()
+        val creditId = add(movie, person()).values.single().credit.id
+        val deleted = RecordingObserver<DeleteMovieCreditResponse>()
+
+        grpcService.deleteMovieCredit(DeleteMovieCreditRequest.newBuilder().setId(creditId).build(), deleted)
+
+        assertTrue(deleted.completed)
+        val remaining = RecordingObserver<ListMovieCreditsResponse>()
+        grpcService.listMovieCredits(
+            ListMovieCreditsRequest.newBuilder().setMovieId(movie.id.toString()).build(),
+            remaining
+        )
+        assertEquals(0, remaining.values.single().creditsCount)
+    }
+
+    @Test
+    fun `should return NOT_FOUND when deleting a credit that does not exist`() {
+        val observer = RecordingObserver<DeleteMovieCreditResponse>()
+
+        grpcService.deleteMovieCredit(
+            DeleteMovieCreditRequest.newBuilder().setId(UUID.randomUUID().toString()).build(),
+            observer
         )
 
         assertEquals(Status.Code.NOT_FOUND, codeOf(observer))

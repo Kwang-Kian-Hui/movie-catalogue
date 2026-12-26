@@ -2,6 +2,7 @@ package com.moviecatalogue.catalogue_service.repository
 
 import com.moviecatalogue.catalogue_service.entity.MovieCredit
 import com.moviecatalogue.catalogue_service.entity.MovieCreditRole
+import org.springframework.data.jpa.repository.EntityGraph
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
@@ -17,6 +18,9 @@ interface MovieCreditRepository : JpaRepository<MovieCredit, UUID> {
         characterName: String?,
     ): Boolean
 
+    @EntityGraph(attributePaths = ["person", "movie", "movie.genres"])
+    fun findWithDetailsById(id: UUID): MovieCredit?
+    
     @Query(
         """
         select c from MovieCredit c

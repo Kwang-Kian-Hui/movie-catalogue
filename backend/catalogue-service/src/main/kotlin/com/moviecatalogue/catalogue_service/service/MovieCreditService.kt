@@ -12,12 +12,14 @@ import com.moviecatalogue.catalogue_service.repository.MovieRepository
 import com.moviecatalogue.catalogue_service.repository.PersonRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.time.Clock
 
 @Service
 class MovieCreditService(
     private val creditRepository: MovieCreditRepository,
     private val movieRepository: MovieRepository,
     private val personRepository: PersonRepository,
+    private val clock: Clock,
 ) {
     companion object {
         const val MAX_CHARACTER_NAME_LENGTH = 255
@@ -61,6 +63,40 @@ class MovieCreditService(
         if (!personRepository.existsById(id)) throw NotFoundException("person not found: $personId")
 
         return creditRepository.listForPerson(id)
+    }
+
+    @Transactional
+    fun updateCredit(id: String, role: MovieCreditRole, characterName: String?): MovieCredit {
+        val creditId = Parsing.parseUuid(id, "id")
+        val newCharacterName = validatedCharacterName(role, characterName)
+
+        val credit = creditRepository.findWithDetailsById(creditId)
+            ?: throw NotFoundException("credit not found: $id")
+
+        if (credit.role != role || credit.characterName != newCharacterName) {
+            val duplicate = creditRepository.existsByMovieIdAndPersonIdAndRoleAndCharacterName(
+                requireNotNull(credit.movie.id),
+                requireNotNull(credit.person.id),
+                role,
+                newCharacterName,
+            )
+            if (duplicate) throw AlreadyExistsException("this person already has the same credit on this movie")
+
+            credit.role = role
+            credit.characterName = newCharacterName
+            credit.updatedAt = clock.instant()
+        }
+
+        return creditRepository.saveAndFlush(credit)
+    }
+
+    @Transactional
+    fun deleteCredit(id: String) {
+        val credit = creditRepository.findById(Parsing.parseUuid(id, "id"))
+            .orElseThrow { NotFoundException("credit not found: $id") }
+
+        creditRepository.delete(credit)
+        creditRepository.flush()
     }
 
     private fun validatedCharacterName(role: MovieCreditRole, characterName: String?): String? {

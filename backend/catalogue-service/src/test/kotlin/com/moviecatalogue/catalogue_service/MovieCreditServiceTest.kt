@@ -138,14 +138,16 @@ class MovieCreditServiceTest(
 
         @Test
         fun `should throw not found for an unknown movie`() {
-            val request = MovieCreditInput(UUID.randomUUID().toString(), person().id.toString(), MovieCreditRole.ACTOR, null)
+            val request =
+                MovieCreditInput(UUID.randomUUID().toString(), person().id.toString(), MovieCreditRole.ACTOR, null)
 
             assertFailsWith<NotFoundException> { creditService.addCredit(request) }
         }
 
         @Test
         fun `should throw not found for an unknown person`() {
-            val request = MovieCreditInput(movie().id.toString(), UUID.randomUUID().toString(), MovieCreditRole.ACTOR, null)
+            val request =
+                MovieCreditInput(movie().id.toString(), UUID.randomUUID().toString(), MovieCreditRole.ACTOR, null)
 
             assertFailsWith<NotFoundException> { creditService.addCredit(request) }
         }
@@ -153,10 +155,24 @@ class MovieCreditServiceTest(
         @Test
         fun `should reject ids that are not uuids`() {
             assertFailsWith<InvalidInputException> {
-                creditService.addCredit(MovieCreditInput("abc", UUID.randomUUID().toString(), MovieCreditRole.ACTOR, null))
+                creditService.addCredit(
+                    MovieCreditInput(
+                        "abc",
+                        UUID.randomUUID().toString(),
+                        MovieCreditRole.ACTOR,
+                        null
+                    )
+                )
             }
             assertFailsWith<InvalidInputException> {
-                creditService.addCredit(MovieCreditInput(UUID.randomUUID().toString(), "abc", MovieCreditRole.ACTOR, null))
+                creditService.addCredit(
+                    MovieCreditInput(
+                        UUID.randomUUID().toString(),
+                        "abc",
+                        MovieCreditRole.ACTOR,
+                        null
+                    )
+                )
             }
         }
     }
@@ -247,6 +263,165 @@ class MovieCreditServiceTest(
         @Test
         fun `should reject an id that is not a uuid`() {
             assertFailsWith<InvalidInputException> { creditService.listForPerson("abc") }
+        }
+    }
+
+    @Nested
+    inner class UpdateCredit {
+        @Test
+        fun `should change the character of an actor credit`() {
+            val credit = creditService.addCredit(input(movie(), person(), characterName = "Cobb"))
+
+            val updated = creditService.updateCredit(credit.id.toString(), MovieCreditRole.ACTOR, "Dom Cobb")
+
+            assertEquals("Dom Cobb", updated.characterName)
+        }
+
+        @Test
+        fun `should change an actor into a director and clear the character`() {
+            val credit = creditService.addCredit(input(movie(), person(), characterName = "Cobb"))
+
+            val updated = creditService.updateCredit(credit.id.toString(), MovieCreditRole.DIRECTOR, null)
+
+            assertEquals(MovieCreditRole.DIRECTOR, updated.role)
+            assertNull(updated.characterName)
+        }
+
+        @Test
+        fun `should return the credit with its movie and person`() {
+            val credit = creditService.addCredit(input(movie("Inception"), person("DiCaprio")))
+
+            val updated = creditService.updateCredit(credit.id.toString(), MovieCreditRole.ACTOR, "Cobb")
+
+            assertEquals("Inception", updated.movie.title)
+            assertEquals("DiCaprio", updated.person.name)
+        }
+
+        @Test
+        fun `should trim the character name and treat a blank one as none`() {
+            val credit = creditService.addCredit(input(movie(), person(), characterName = "Cobb"))
+
+            assertEquals(
+                "Mal",
+                creditService.updateCredit(credit.id.toString(), MovieCreditRole.ACTOR, "  Mal  ").characterName
+            )
+            assertNull(creditService.updateCredit(credit.id.toString(), MovieCreditRole.ACTOR, "   ").characterName)
+        }
+
+        @Test
+        fun `should move updated at forward and keep created at when something changes`() {
+            val credit = creditService.addCredit(input(movie(), person(), characterName = "Cobb"))
+            val createdAt = credit.createdAt
+            val before = credit.updatedAt
+            Thread.sleep(5) // make sure the clock has moved on
+
+            val updated = creditService.updateCredit(credit.id.toString(), MovieCreditRole.ACTOR, "Dom Cobb")
+
+            assertTrue(updated.updatedAt.isAfter(before))
+            assertEquals(createdAt, updated.createdAt)
+        }
+
+        @Test
+        fun `should accept the credit's own values without changing anything`() {
+            val credit = creditService.addCredit(input(movie(), person(), characterName = "Cobb"))
+            val before = credit.updatedAt
+
+            val updated = creditService.updateCredit(credit.id.toString(), MovieCreditRole.ACTOR, "Cobb")
+
+            assertEquals(before, updated.updatedAt)
+        }
+
+        @Test
+        fun `should reject a character name on a non actor`() {
+            val credit = creditService.addCredit(input(movie(), person(), characterName = "Cobb"))
+
+            assertFailsWith<InvalidInputException> {
+                creditService.updateCredit(credit.id.toString(), MovieCreditRole.DIRECTOR, "Cobb")
+            }
+        }
+
+        @Test
+        fun `should reject a change that duplicates another credit`() {
+            val movie = movie()
+            val person = person()
+            creditService.addCredit(input(movie, person, characterName = "Twin A"))
+            val second = creditService.addCredit(input(movie, person, characterName = "Twin B"))
+
+            assertFailsWith<AlreadyExistsException> {
+                creditService.updateCredit(second.id.toString(), MovieCreditRole.ACTOR, "Twin A")
+            }
+        }
+
+        @Test
+        fun `should throw not found for a credit that does not exist`() {
+            assertFailsWith<NotFoundException> {
+                creditService.updateCredit(UUID.randomUUID().toString(), MovieCreditRole.ACTOR, null)
+            }
+        }
+
+        @Test
+        fun `should reject an id that is not a uuid`() {
+            assertFailsWith<InvalidInputException> { creditService.updateCredit("abc", MovieCreditRole.ACTOR, null) }
+        }
+    }
+
+    @Nested
+    inner class DeleteCredit {
+        @Test
+        fun `should delete the credit but keep the movie and the person`() {
+            val movie = movie()
+            val person = person()
+            val credit = creditService.addCredit(input(movie, person))
+
+            creditService.deleteCredit(credit.id.toString())
+
+            assertTrue(creditService.listForMovie(movie.id.toString(), null).isEmpty())
+            assertTrue(movieRepository.findById(movie.id!!).isPresent)
+            assertTrue(personRepository.findById(person.id!!).isPresent)
+        }
+
+        @Test
+        fun `should only delete the requested credit`() {
+            val movie = movie()
+            val person = person()
+            val remove = creditService.addCredit(input(movie, person, characterName = "Twin A"))
+            creditService.addCredit(input(movie, person, characterName = "Twin B"))
+
+            creditService.deleteCredit(remove.id.toString())
+
+            assertEquals(
+                listOf("Twin B"),
+                creditService.listForMovie(movie.id.toString(), null).map { it.characterName })
+        }
+
+        @Test
+        fun `should allow the same credit to be added again after deleting it`() {
+            val movie = movie()
+            val person = person()
+            val credit = creditService.addCredit(input(movie, person))
+            creditService.deleteCredit(credit.id.toString())
+
+            val again = creditService.addCredit(input(movie, person))
+
+            assertEquals("Cobb", again.characterName)
+        }
+
+        @Test
+        fun `should throw not found for a credit that does not exist`() {
+            assertFailsWith<NotFoundException> { creditService.deleteCredit(UUID.randomUUID().toString()) }
+        }
+
+        @Test
+        fun `should throw not found when deleting the same credit twice`() {
+            val credit = creditService.addCredit(input(movie(), person()))
+            creditService.deleteCredit(credit.id.toString())
+
+            assertFailsWith<NotFoundException> { creditService.deleteCredit(credit.id.toString()) }
+        }
+
+        @Test
+        fun `should reject an id that is not a uuid`() {
+            assertFailsWith<InvalidInputException> { creditService.deleteCredit("abc") }
         }
     }
 }

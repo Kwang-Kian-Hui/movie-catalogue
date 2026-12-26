@@ -2,11 +2,15 @@ package com.moviecatalogue.catalogue_service.grpc
 
 import com.moviecatalogue.catalogue.v1.AddMovieCreditRequest
 import com.moviecatalogue.catalogue.v1.AddMovieCreditResponse
+import com.moviecatalogue.catalogue.v1.DeleteMovieCreditRequest
+import com.moviecatalogue.catalogue.v1.DeleteMovieCreditResponse
 import com.moviecatalogue.catalogue.v1.ListMovieCreditsRequest
 import com.moviecatalogue.catalogue.v1.ListMovieCreditsResponse
 import com.moviecatalogue.catalogue.v1.ListPersonCreditsRequest
 import com.moviecatalogue.catalogue.v1.ListPersonCreditsResponse
 import com.moviecatalogue.catalogue.v1.MovieCreditServiceGrpc
+import com.moviecatalogue.catalogue.v1.UpdateMovieCreditRequest
+import com.moviecatalogue.catalogue.v1.UpdateMovieCreditResponse
 import com.moviecatalogue.catalogue_service.service.MovieCreditService
 import io.grpc.stub.StreamObserver
 import org.springframework.grpc.server.service.GrpcService
@@ -43,5 +47,27 @@ class MovieCreditGrpcService(
         ListPersonCreditsResponse.newBuilder()
             .addAllCredits(creditService.listForPerson(request.personId).map { it.toProto(withMovie = true) })
             .build()
+    }
+
+    override fun updateMovieCredit(
+        request: UpdateMovieCreditRequest,
+        observer: StreamObserver<UpdateMovieCreditResponse>,
+    ) = reply(observer) {
+        val credit = creditService.updateCredit(
+            id = request.id,
+            role = request.role.toDomain(),
+            characterName = if (request.hasCharacterName()) request.characterName else null,
+        )
+        UpdateMovieCreditResponse.newBuilder()
+            .setCredit(credit.toProto(withMovie = true, withPerson = true))
+            .build()
+    }
+
+    override fun deleteMovieCredit(
+        request: DeleteMovieCreditRequest,
+        observer: StreamObserver<DeleteMovieCreditResponse>,
+    ) = reply(observer) {
+        creditService.deleteCredit(request.id)
+        DeleteMovieCreditResponse.getDefaultInstance()
     }
 }
