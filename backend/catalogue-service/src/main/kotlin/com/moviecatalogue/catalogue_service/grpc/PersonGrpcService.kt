@@ -2,6 +2,8 @@ package com.moviecatalogue.catalogue_service.grpc
 
 import com.moviecatalogue.catalogue.v1.CreatePersonRequest
 import com.moviecatalogue.catalogue.v1.CreatePersonResponse
+import com.moviecatalogue.catalogue.v1.DeletePersonRequest
+import com.moviecatalogue.catalogue.v1.DeletePersonResponse
 import com.moviecatalogue.catalogue.v1.GetPersonRequest
 import com.moviecatalogue.catalogue.v1.GetPersonResponse
 import com.moviecatalogue.catalogue.v1.ListPeopleRequest
@@ -60,5 +62,13 @@ class PersonGrpcService(
         UpdatePersonResponse.newBuilder()
             .setPerson(personService.updatePerson(request.id, request.toInput()).toProto())
             .build()
+    }
+
+    override fun deletePerson(
+        request: DeletePersonRequest,
+        observer: StreamObserver<DeletePersonResponse>,
+    ) = reply(observer) {
+        personService.deletePerson(request.id)
+        DeletePersonResponse.getDefaultInstance()
     }
 }

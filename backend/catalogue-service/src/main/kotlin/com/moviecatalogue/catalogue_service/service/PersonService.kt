@@ -3,6 +3,7 @@ package com.moviecatalogue.catalogue_service.service
 import com.moviecatalogue.catalogue_service.entity.MovieCredit
 import com.moviecatalogue.catalogue_service.entity.MovieCreditRole
 import com.moviecatalogue.catalogue_service.entity.Person
+import com.moviecatalogue.catalogue_service.exception.FailedPreconditionException
 import com.moviecatalogue.catalogue_service.exception.InvalidInputException
 import com.moviecatalogue.catalogue_service.exception.NotFoundException
 import com.moviecatalogue.catalogue_service.helper.Paging
@@ -11,6 +12,7 @@ import com.moviecatalogue.catalogue_service.model.PageResult
 import com.moviecatalogue.catalogue_service.model.PersonInput
 import com.moviecatalogue.catalogue_service.model.PersonListQuery
 import com.moviecatalogue.catalogue_service.repository.PersonRepository
+import com.moviecatalogue.catalogue_service.repository.MovieCreditRepository
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Sort
 import org.springframework.data.jpa.domain.Specification
@@ -23,6 +25,7 @@ import java.util.UUID
 @Service
 class PersonService(
     private val personRepository: PersonRepository,
+    private val creditRepository: MovieCreditRepository,
     private val clock: Clock,
 ) {
     companion object {
@@ -77,6 +80,20 @@ class PersonService(
 
         return personRepository.saveAndFlush(person)
     }
+
+    @Transactional
+    fun deletePerson(id: String) {
+        val person = personRepository.findById(Parsing.parseUuid(id, "id"))
+            .orElseThrow { NotFoundException("person not found: $id") }
+
+        if (creditRepository.existsByPersonId(requireNotNull(person.id))) {
+            throw FailedPreconditionException("person still has credits; remove them before deleting the person")
+        }
+
+        personRepository.delete(person)
+        personRepository.flush()
+    }
+
     private fun hasCreditAs(role: MovieCreditRole) = Specification<Person> { root, query, cb ->
         val credits = query!!.subquery(UUID::class.java)
         val credit = credits.from(MovieCredit::class.java)

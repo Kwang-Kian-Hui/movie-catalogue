@@ -2,6 +2,8 @@ package com.moviecatalogue.catalogue_service
 
 import com.moviecatalogue.catalogue.v1.CreatePersonRequest
 import com.moviecatalogue.catalogue.v1.CreatePersonResponse
+import com.moviecatalogue.catalogue.v1.DeletePersonRequest
+import com.moviecatalogue.catalogue.v1.DeletePersonResponse
 import com.moviecatalogue.catalogue.v1.GetPersonRequest
 import com.moviecatalogue.catalogue.v1.GetPersonResponse
 import com.moviecatalogue.catalogue.v1.ListPeopleRequest
@@ -10,8 +12,14 @@ import com.moviecatalogue.catalogue.v1.MovieCreditRole as MovieCreditRoleProto
 import com.moviecatalogue.catalogue.v1.PageRequest
 import com.moviecatalogue.catalogue.v1.UpdatePersonRequest
 import com.moviecatalogue.catalogue.v1.UpdatePersonResponse
+import com.moviecatalogue.catalogue_service.entity.Movie
+import com.moviecatalogue.catalogue_service.entity.MovieCredit
+import com.moviecatalogue.catalogue_service.entity.MovieCreditRole
+import com.moviecatalogue.catalogue_service.entity.MovieStatus
 import com.moviecatalogue.catalogue_service.fakes.RecordingObserver
 import com.moviecatalogue.catalogue_service.grpc.PersonGrpcService
+import com.moviecatalogue.catalogue_service.repository.MovieCreditRepository
+import com.moviecatalogue.catalogue_service.repository.MovieRepository
 import com.moviecatalogue.catalogue_service.repository.PersonRepository
 import io.grpc.Status
 import org.junit.jupiter.api.AfterEach
@@ -25,12 +33,17 @@ import kotlin.test.assertTrue
 class PersonGrpcServiceTest(
     @Autowired private val grpcService: PersonGrpcService,
     @Autowired private val personRepository: PersonRepository,
+    @Autowired private val movieRepository: MovieRepository,
+    @Autowired private val creditRepository: MovieCreditRepository,
 ) : PostgresIntegrationTest() {
     private val createdIds = mutableListOf<UUID>()
+    private val movieIds = mutableListOf<UUID>()
 
     @AfterEach
     fun cleanUp() {
+        movieRepository.deleteAllById(movieIds)
         personRepository.deleteAllById(createdIds)
+        movieIds.clear()
         createdIds.clear()
     }
 
@@ -147,5 +160,33 @@ class PersonGrpcServiceTest(
         )
 
         assertEquals(Status.Code.NOT_FOUND, codeOf(observer))
+    }
+
+    @Test
+    fun `should delete a person`() {
+        val id = create(CreatePersonRequest.newBuilder().setName("Nolan")).values.single().person.id
+        val deleted = RecordingObserver<DeletePersonResponse>()
+
+        grpcService.deletePerson(DeletePersonRequest.newBuilder().setId(id).build(), deleted)
+
+        assertTrue(deleted.completed)
+        val lookup = RecordingObserver<GetPersonResponse>()
+        grpcService.getPerson(GetPersonRequest.newBuilder().setId(id).build(), lookup)
+        assertEquals(Status.Code.NOT_FOUND, codeOf(lookup))
+    }
+
+    @Test
+    fun `should return FAILED_PRECONDITION when deleting a person who has credits`() {
+        val id = create(CreatePersonRequest.newBuilder().setName("Nolan")).values.single().person.id
+        val movie = movieRepository.save(Movie(title = "Test Movie", status = MovieStatus.ENDED, duration = 100))
+        movieIds += requireNotNull(movie.id)
+        creditRepository.saveAndFlush(
+            MovieCredit(movie, personRepository.findById(UUID.fromString(id)).get(), MovieCreditRole.DIRECTOR),
+        )
+        val observer = RecordingObserver<DeletePersonResponse>()
+
+        grpcService.deletePerson(DeletePersonRequest.newBuilder().setId(id).build(), observer)
+
+        assertEquals(Status.Code.FAILED_PRECONDITION, codeOf(observer))
     }
 }

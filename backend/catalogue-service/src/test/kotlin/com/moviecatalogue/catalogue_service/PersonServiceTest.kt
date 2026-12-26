@@ -5,6 +5,7 @@ import com.moviecatalogue.catalogue_service.entity.MovieCredit
 import com.moviecatalogue.catalogue_service.entity.MovieCreditRole
 import com.moviecatalogue.catalogue_service.entity.MovieStatus
 import com.moviecatalogue.catalogue_service.entity.Person
+import com.moviecatalogue.catalogue_service.exception.FailedPreconditionException
 import com.moviecatalogue.catalogue_service.exception.InvalidInputException
 import com.moviecatalogue.catalogue_service.exception.NotFoundException
 import com.moviecatalogue.catalogue_service.helper.Paging
@@ -301,6 +302,64 @@ class PersonServiceTest(
         @Test
         fun `should reject an id that is not a uuid`() {
             assertFailsWith<InvalidInputException> { personService.updatePerson("abc", input()) }
+        }
+    }
+
+    @Nested
+    inner class DeletePerson {
+        private fun credit(person: Person, role: MovieCreditRole = MovieCreditRole.ACTOR): MovieCredit {
+            val movie = movieRepository.save(Movie(title = "Test Movie", status = MovieStatus.ENDED, duration = 100))
+            return creditRepository.saveAndFlush(MovieCredit(movie, person, role))
+        }
+
+        @Test
+        fun `should delete a person who has no credits`() {
+            val created = personService.createPerson(input())
+
+            personService.deletePerson(created.id.toString())
+
+            assertFailsWith<NotFoundException> { personService.getPerson(created.id.toString()) }
+        }
+
+        @Test
+        fun `should refuse to delete a person who still has credits`() {
+            val person = personService.createPerson(input())
+            credit(person)
+
+            assertFailsWith<FailedPreconditionException> { personService.deletePerson(person.id.toString()) }
+
+            assertEquals("Christopher Nolan", personService.getPerson(person.id.toString()).name)
+        }
+
+        @Test
+        fun `should allow deleting a person once their credits are removed`() {
+            val person = personService.createPerson(input())
+            val credit = credit(person)
+            creditRepository.delete(credit)
+
+            personService.deletePerson(person.id.toString())
+
+            assertFailsWith<NotFoundException> { personService.getPerson(person.id.toString()) }
+        }
+
+        @Test
+        fun `should not touch other people`() {
+            val keep = personService.createPerson(input(name = "Keep"))
+            val remove = personService.createPerson(input(name = "Remove"))
+
+            personService.deletePerson(remove.id.toString())
+
+            assertEquals("Keep", personService.getPerson(keep.id.toString()).name)
+        }
+
+        @Test
+        fun `should throw not found for a person that does not exist`() {
+            assertFailsWith<NotFoundException> { personService.deletePerson(UUID.randomUUID().toString()) }
+        }
+
+        @Test
+        fun `should reject an id that is not a uuid`() {
+            assertFailsWith<InvalidInputException> { personService.deletePerson("abc") }
         }
     }
 }
