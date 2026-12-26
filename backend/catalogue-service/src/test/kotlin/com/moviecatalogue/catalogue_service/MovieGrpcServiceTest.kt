@@ -10,6 +10,8 @@ import com.moviecatalogue.catalogue.v1.ListMoviesRequest
 import com.moviecatalogue.catalogue.v1.ListMoviesResponse
 import com.moviecatalogue.catalogue.v1.UpdateMovieRequest
 import com.moviecatalogue.catalogue.v1.UpdateMovieResponse
+import com.moviecatalogue.catalogue.v1.DeleteMovieRequest
+import com.moviecatalogue.catalogue.v1.DeleteMovieResponse
 import com.moviecatalogue.catalogue.v1.MovieStatus as MovieStatusProto
 import com.moviecatalogue.catalogue.v1.MovieSortField as MovieSortFieldProto
 import com.moviecatalogue.catalogue.v1.PageRequest
@@ -175,8 +177,8 @@ class MovieGrpcServiceTest(
 
         assertEquals(Status.Code.INVALID_ARGUMENT, codeOf(observer))
     }
-    
-        @Test
+
+    @Test
     fun `should update a movie and return the new values`() {
         val id = create(createRequest()).values.single().movie.id
         val observer = RecordingObserver<UpdateMovieResponse>()
@@ -223,5 +225,38 @@ class MovieGrpcServiceTest(
         )
 
         assertEquals(Status.Code.INVALID_ARGUMENT, codeOf(observer))
+    }
+
+    @Test
+    fun `should delete a movie and return its art id`() {
+        val artId = UUID.randomUUID().toString()
+        val id = create(createRequest().setMovieArtId(artId)).values.single().movie.id
+        val deleted = RecordingObserver<DeleteMovieResponse>()
+
+        grpcService.deleteMovie(DeleteMovieRequest.newBuilder().setId(id).build(), deleted)
+
+        assertEquals(artId, deleted.values.single().movieArtId)
+        val lookup = RecordingObserver<GetMovieResponse>()
+        grpcService.getMovie(GetMovieRequest.newBuilder().setId(id).build(), lookup)
+        assertEquals(Status.Code.NOT_FOUND, codeOf(lookup))
+    }
+
+    @Test
+    fun `should leave the art id unset when the deleted movie had none`() {
+        val id = create(createRequest()).values.single().movie.id
+        val observer = RecordingObserver<DeleteMovieResponse>()
+
+        grpcService.deleteMovie(DeleteMovieRequest.newBuilder().setId(id).build(), observer)
+
+        assertFalse(observer.values.single().hasMovieArtId())
+    }
+
+    @Test
+    fun `should return NOT_FOUND when deleting a movie that does not exist`() {
+        val observer = RecordingObserver<DeleteMovieResponse>()
+
+        grpcService.deleteMovie(DeleteMovieRequest.newBuilder().setId(UUID.randomUUID().toString()).build(), observer)
+
+        assertEquals(Status.Code.NOT_FOUND, codeOf(observer))
     }
 }

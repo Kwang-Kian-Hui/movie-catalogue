@@ -11,6 +11,8 @@ import com.moviecatalogue.catalogue.v1.GetMovieResponse
 import com.moviecatalogue.catalogue.v1.MovieServiceGrpc
 import com.moviecatalogue.catalogue.v1.UpdateMovieRequest
 import com.moviecatalogue.catalogue.v1.UpdateMovieResponse
+import com.moviecatalogue.catalogue.v1.DeleteMovieRequest
+import com.moviecatalogue.catalogue.v1.DeleteMovieResponse
 import com.moviecatalogue.catalogue.v1.Genre as GenreProto
 import com.moviecatalogue.catalogue_service.entity.MovieStatus
 import com.moviecatalogue.catalogue_service.model.MovieListQuery
@@ -82,6 +84,16 @@ class MovieGrpcService(
     ) = reply(observer) {
         UpdateMovieResponse.newBuilder()
             .setMovie(movieService.updateMovie(request.id, request.toInput()).toProto())
+            .build()
+    }
+    
+    override fun deleteMovie(
+        request: DeleteMovieRequest,
+        observer: StreamObserver<DeleteMovieResponse>,
+    ) = reply(observer) {
+        val movieArtId = movieService.deleteMovie(request.id)
+        DeleteMovieResponse.newBuilder()
+            .apply { movieArtId?.let { setMovieArtId(it.toString()) } }
             .build()
     }
 }

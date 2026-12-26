@@ -101,6 +101,17 @@ class MovieService(
 
         return movieRepository.saveAndFlush(movie)
     }
+    
+    @Transactional
+    fun deleteMovie(id: String): UUID? {
+        val movie = movieRepository.findById(parseUuid(id, "id"))
+            .orElseThrow { NotFoundException("movie not found: $id") }
+        val movieArtId = movie.movieArtId
+
+        movieRepository.delete(movie)
+        movieRepository.flush()
+        return movieArtId
+    }
 
     // =============== HELPER FUNCTION ===============
     private fun validate(input: MovieInput): ValidMovie {

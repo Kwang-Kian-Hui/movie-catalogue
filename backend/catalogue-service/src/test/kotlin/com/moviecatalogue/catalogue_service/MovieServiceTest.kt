@@ -1,16 +1,22 @@
 package com.moviecatalogue.catalogue_service
 
 import com.moviecatalogue.catalogue_service.entity.Movie
+import com.moviecatalogue.catalogue_service.entity.MovieCredit
+import com.moviecatalogue.catalogue_service.entity.MovieCreditRole
 import com.moviecatalogue.catalogue_service.entity.MovieStatus
+import com.moviecatalogue.catalogue_service.entity.Person
 import com.moviecatalogue.catalogue_service.exception.InvalidInputException
 import com.moviecatalogue.catalogue_service.exception.NotFoundException
 import com.moviecatalogue.catalogue_service.repository.GenreRepository
+import com.moviecatalogue.catalogue_service.repository.MovieCreditRepository
+import com.moviecatalogue.catalogue_service.repository.PersonRepository
 import com.moviecatalogue.catalogue_service.model.MovieInput
 import com.moviecatalogue.catalogue_service.model.MovieListQuery
 import com.moviecatalogue.catalogue_service.model.MovieSortField
 import com.moviecatalogue.catalogue_service.model.PageResult
 import com.moviecatalogue.catalogue_service.model.SortDirection
 import com.moviecatalogue.catalogue_service.service.MovieService
+import jakarta.persistence.EntityManager
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -26,6 +32,9 @@ import kotlin.test.assertTrue
 class MovieServiceTest(
     @Autowired private val movieService: MovieService,
     @Autowired private val genreRepository: GenreRepository,
+    @Autowired private val personRepository: PersonRepository,
+    @Autowired private val creditRepository: MovieCreditRepository,
+    @Autowired private val entityManager: EntityManager,
 ) : PostgresIntegrationTest() {
 
     private fun input(
@@ -418,6 +427,68 @@ class MovieServiceTest(
         @Test
         fun `should reject an id that is not a uuid`() {
             assertFailsWith<InvalidInputException> { movieService.updateMovie("abc", input()) }
+        }
+    }
+
+    @Nested
+    inner class DeleteMovie {
+
+        @Test
+        fun `should delete the movie and return its art id`() {
+            val artId = UUID.randomUUID()
+            val created = movieService.createMovie(input(movieArtId = artId.toString()))
+
+            val returned = movieService.deleteMovie(created.id.toString())
+
+            assertEquals(artId, returned)
+            assertFailsWith<NotFoundException> { movieService.getMovie(created.id.toString()) }
+        }
+
+        @Test
+        fun `should return no art id when the movie had none`() {
+            val created = movieService.createMovie(input(movieArtId = null))
+
+            assertNull(movieService.deleteMovie(created.id.toString()))
+        }
+
+        @Test
+        fun `should keep the genres when a movie is deleted`() {
+            val created = movieService.createMovie(input(genreIds = listOf(genreId("Drama"))))
+
+            movieService.deleteMovie(created.id.toString())
+
+            assertTrue(genreRepository.findAll().any { it.name == "Drama" })
+        }
+
+        @Test
+        fun `should delete the credits but keep the person`() {
+            val movie = movieService.createMovie(input())
+            val person = personRepository.save(Person(name = "Leonardo DiCaprio"))
+            creditRepository.saveAndFlush(MovieCredit(movie, person, MovieCreditRole.ACTOR, "Cobb"))
+            entityManager.clear() // forget the in-memory credit so only the database cascade applies
+
+            movieService.deleteMovie(movie.id.toString())
+
+            assertTrue(creditRepository.findAll().none { it.movie.id == movie.id })
+            assertTrue(personRepository.findById(person.id!!).isPresent)
+        }
+
+        @Test
+        fun `should throw not found when the movie does not exist`() {
+            assertFailsWith<NotFoundException> { movieService.deleteMovie(UUID.randomUUID().toString()) }
+        }
+
+        @Test
+        fun `should throw not found when deleting the same movie twice`() {
+            val created = movieService.createMovie(input())
+            movieService.deleteMovie(created.id.toString())
+
+            assertFailsWith<NotFoundException> { movieService.deleteMovie(created.id.toString()) }
+        }
+
+        @Test
+        fun `should reject an id that is not a uuid`() {
+            assertFailsWith<InvalidInputException> { movieService.deleteMovie("abc") }
         }
     }
 }
