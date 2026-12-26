@@ -1,0 +1,9 @@
+type MovieArtUpload {
+    movieArtId: ID!
+    uploadUrl: String!
+    expiresInSeconds: Int!
+}
+
+type Mutation {
+    createMovieArtUploadUrl(contentType: String!): MovieArtUpload!
+}
