@@ -4,6 +4,7 @@ import com.moviecatalogue.api_gateway.error.GrpcExceptionResolver
 import com.moviecatalogue.api_gateway.fakes.FakeGrpcConfig
 import com.moviecatalogue.api_gateway.fakes.FakeSearchService
 import com.moviecatalogue.api_gateway.fakes.TestData
+import com.moviecatalogue.api_gateway.service.MovieService
 import com.moviecatalogue.catalogue.v1.SearchResponse
 import io.grpc.Status
 import org.junit.jupiter.api.BeforeEach
@@ -15,7 +16,7 @@ import org.springframework.graphql.test.tester.GraphQlTester
 import kotlin.test.assertEquals
 
 @GraphQlTest(controllers = [SearchController::class, MovieController::class])
-@Import(FakeGrpcConfig::class, GrpcExceptionResolver::class)
+@Import(FakeGrpcConfig::class, GrpcExceptionResolver::class, MovieService::class)
 class SearchControllerTest {
     @Autowired
     lateinit var graphQlTester: GraphQlTester

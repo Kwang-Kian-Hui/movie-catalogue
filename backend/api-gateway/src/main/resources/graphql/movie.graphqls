@@ -59,3 +59,19 @@ type Query {
     status: MovieStatus
   ): MoviePage!
 }
+
+input MovieInput {
+    title: String!
+    description: String
+    status: MovieStatus!
+    duration: Int
+    releaseDate: String
+    movieArtId: ID
+    genreIds: [ID!]!
+}
+
+extend type Mutation {
+    createMovie(input: MovieInput!): Movie!
+    updateMovie(id: ID!, input: MovieInput!): Movie!
+    deleteMovie(id: ID!): ID!
+}

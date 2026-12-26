@@ -35,3 +35,13 @@ data class MoviePageDto(
     val items: List<MovieDto>,
     val pageInfo: PageInfoDto,
 )
+
+data class MovieInputDto(
+    val title: String,
+    val description: String?,
+    val status: MovieStatus,
+    val duration: Int?,
+    val releaseDate: String?,
+    val movieArtId: String?,
+    val genreIds: List<String>,
+)

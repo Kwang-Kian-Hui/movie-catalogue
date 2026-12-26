@@ -6,6 +6,7 @@ import com.moviecatalogue.api_gateway.fakes.FakeMovieCreditService
 import com.moviecatalogue.api_gateway.fakes.FakeMovieService
 import com.moviecatalogue.api_gateway.fakes.FakePersonService
 import com.moviecatalogue.api_gateway.fakes.TestData
+import com.moviecatalogue.api_gateway.service.MovieService
 import com.moviecatalogue.catalogue.v1.MovieCreditRole
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
@@ -18,7 +19,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 
 @GraphQlTest(controllers = [MovieController::class, PersonController::class, CreditController::class])
-@Import(FakeGrpcConfig::class, GrpcExceptionResolver::class)
+@Import(FakeGrpcConfig::class, GrpcExceptionResolver::class, MovieService::class)
 class CreditControllerTest {
     @Autowired
     lateinit var graphQlTester: GraphQlTester
