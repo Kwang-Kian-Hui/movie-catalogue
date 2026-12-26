@@ -1,6 +1,7 @@
 package com.moviecatalogue.catalogue_service.grpc
 
 import com.google.protobuf.Timestamp
+import com.moviecatalogue.catalogue.v1.CreateMovieRequest
 import com.moviecatalogue.catalogue.v1.Genre as GenreProto
 import com.moviecatalogue.catalogue.v1.Movie as MovieProto
 import com.moviecatalogue.catalogue.v1.MovieStatus as MovieStatusProto
@@ -11,6 +12,7 @@ import com.moviecatalogue.catalogue_service.entity.Genre
 import com.moviecatalogue.catalogue_service.entity.Movie
 import com.moviecatalogue.catalogue_service.entity.MovieStatus
 import com.moviecatalogue.catalogue_service.exception.InvalidInputException
+import com.moviecatalogue.catalogue_service.model.MovieInput
 import com.moviecatalogue.catalogue_service.model.MovieSortField
 import com.moviecatalogue.catalogue_service.model.PageResult
 import com.moviecatalogue.catalogue_service.model.SortDirection
@@ -76,5 +78,14 @@ fun <T> PageResult<T>.toPageInfo(): PageInfo =
         .setTotalPages(totalPages)
         .build()
 
+fun CreateMovieRequest.toInput() = MovieInput(
+    title = title,
+    description = if (hasDescription()) description else null,
+    status = status.toDomain(),
+    duration = if (hasDuration()) duration else null,
+    movieArtId = if (hasMovieArtId()) movieArtId else null,
+    releaseDate = if (hasReleaseDate()) releaseDate else null,
+    genreIds = genreIdsList,
+)
 private fun Instant.toTimestamp(): Timestamp =
     Timestamp.newBuilder().setSeconds(epochSecond).setNanos(nano).build()

@@ -11,7 +11,6 @@ import com.moviecatalogue.catalogue.v1.GetMovieResponse
 import com.moviecatalogue.catalogue.v1.MovieServiceGrpc
 import com.moviecatalogue.catalogue.v1.Genre as GenreProto
 import com.moviecatalogue.catalogue_service.entity.MovieStatus
-import com.moviecatalogue.catalogue_service.model.MovieInput
 import com.moviecatalogue.catalogue_service.model.MovieListQuery
 import com.moviecatalogue.catalogue_service.service.GenreService
 import com.moviecatalogue.catalogue_service.service.MovieService
@@ -41,18 +40,9 @@ class MovieGrpcService(
         request: CreateMovieRequest,
         observer: StreamObserver<CreateMovieResponse>,
     ) = reply(observer) {
-        val movie = movieService.createMovie(
-            MovieInput(
-                title = request.title,
-                description = if (request.hasDescription()) request.description else null,
-                status = request.status.toDomain(),
-                duration = if (request.hasDuration()) request.duration else null,
-                movieArtId = if (request.hasMovieArtId()) request.movieArtId else null,
-                releaseDate = if (request.hasReleaseDate()) request.releaseDate else null,
-                genreIds = request.genreIdsList,
-            ),
-        )
-        CreateMovieResponse.newBuilder().setMovie(movie.toProto()).build()
+        CreateMovieResponse.newBuilder()
+            .setMovie(movieService.createMovie(request.toInput()).toProto())
+            .build()
     }
 
     override fun getMovie(
