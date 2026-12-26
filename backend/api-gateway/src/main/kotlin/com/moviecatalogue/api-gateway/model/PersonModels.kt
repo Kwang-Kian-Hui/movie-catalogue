@@ -33,3 +33,11 @@ data class PersonInputDto(
     val birthDate: String?,
     val description: String?,
 )
+
+data class MovieCreditRecordDto(
+    val id: String,
+    val movieId: String,
+    val personId: String,
+    val role: MovieCreditRole,
+    val characterName: String?,
+)

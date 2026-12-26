@@ -1,0 +1,24 @@
+type MovieCreditRecord {
+    id: ID!
+    movieId: ID!
+    personId: ID!
+    role: MovieCreditRole!
+    characterName: String
+}
+
+extend type Mutation {
+    addMovieCredit(
+        movieId: ID!
+        personId: ID!
+        role: MovieCreditRole!
+        characterName: String
+    ): MovieCreditRecord!
+
+    updateMovieCredit(
+        id: ID!
+        role: MovieCreditRole!
+        characterName: String
+    ): MovieCreditRecord!
+
+    deleteMovieCredit(id: ID!): ID!
+}

@@ -2,6 +2,7 @@ package com.moviecatalogue.api_gateway.mapper
 
 import com.moviecatalogue.api_gateway.model.MovieCreditDto
 import com.moviecatalogue.api_gateway.model.MovieCreditRole
+import com.moviecatalogue.api_gateway.model.MovieCreditRecordDto
 import com.moviecatalogue.api_gateway.model.PersonCreditDto
 import com.moviecatalogue.api_gateway.model.PersonDto
 import com.moviecatalogue.api_gateway.model.PersonPageDto
@@ -50,3 +51,11 @@ fun MovieCreditRole.toProto(): MovieCreditRoleProto = when (this) {
     MovieCreditRole.WRITER -> MovieCreditRoleProto.MOVIE_CREDIT_ROLE_WRITER
     MovieCreditRole.PRODUCER -> MovieCreditRoleProto.MOVIE_CREDIT_ROLE_PRODUCER
 }
+
+fun MovieCreditProto.toRecordDto() = MovieCreditRecordDto(
+    id = id,
+    movieId = movieId,
+    personId = personId,
+    role = role.toModel(),
+    characterName = if (hasCharacterName()) characterName else null,
+)
