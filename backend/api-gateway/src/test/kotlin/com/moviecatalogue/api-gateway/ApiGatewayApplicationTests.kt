@@ -1,10 +1,10 @@
-package com.moviecatalogue.gateway
+package com.moviecatalogue.api_gateway
 
 import org.junit.jupiter.api.Test
 import org.springframework.boot.test.context.SpringBootTest
 
 @SpringBootTest
-class GatewayApplicationTests {
+class ApiGatewayApplicationTests {
 
 	@Test
 	fun contextLoads() {

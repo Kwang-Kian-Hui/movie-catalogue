@@ -1,11 +1,11 @@
-package com.moviecatalogue.gateway
+package com.moviecatalogue.api_gateway
 
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
 
 @SpringBootApplication
-class GatewayApplication
+class ApiGatewayApplication
 
 fun main(args: Array<String>) {
-	runApplication<GatewayApplication>(*args)
+	runApplication<ApiGatewayApplication>(*args)
 }

@@ -1,0 +1,61 @@
+enum MovieStatus {
+  COMING_SOON
+  AIRING
+  CANCELLED
+  ENDED
+}
+
+enum MovieSortField {
+  RELEASE_DATE
+  TITLE
+  CREATED_AT
+}
+
+enum SortDirection {
+  ASC
+  DESC
+}
+
+type Genre {
+  id: ID!
+  name: String!
+}
+
+type PageInfo {
+  page: Int!
+  size: Int!
+  totalItems: Int!
+  totalPages: Int!
+}
+
+type Movie {
+  id: ID!
+  title: String!
+  description: String
+  status: MovieStatus!
+  duration: Int
+  releaseDate: String
+  movieArtId: ID
+  artUrl: String
+  genres: [Genre!]!
+  createdAt: String!
+  updatedAt: String!
+}
+
+type MoviePage {
+  items: [Movie!]!
+  pageInfo: PageInfo!
+}
+
+type Query {
+  genres: [Genre!]!
+  movie(id: ID!): Movie
+  movies(
+    page: Int = 0
+    size: Int
+    sortField: MovieSortField = RELEASE_DATE
+    sortDirection: SortDirection = DESC
+    genreId: ID
+    status: MovieStatus
+  ): MoviePage!
+}

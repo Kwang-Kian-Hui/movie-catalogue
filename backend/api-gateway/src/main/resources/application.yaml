@@ -1,3 +1,15 @@
 spring:
   application:
-    name: gateway
+    name: api-gateway
+  graphql:
+    path: /graphql
+    graphiql:
+      enabled: true
+  
+moviecatalogue:
+  grpc:
+    catalogue-address: ${CATALOGUE_GRPC_ADDRESS:localhost:9091}
+    media-address: ${MEDIA_GRPC_ADDRESS:localhost:9092}
+
+server:
+  port: ${SERVER_PORT:8080}
