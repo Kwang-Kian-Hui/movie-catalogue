@@ -1,6 +1,6 @@
 import { gql } from '#lib/graphql/client.ts';
 import { toQueryVariables, type MovieListState } from '#lib/movie-list.ts';
-import type { Genre, MoviePage, MovieSummary } from '#lib/types/movie.ts';
+import type { Genre, MovieDetail, MoviePage, MovieSummary } from '#lib/types/movie.ts';
 
 const GENRES_QUERY = `
 	query Genres {
@@ -29,6 +29,27 @@ const MOVIES_QUERY = `
 	}
 `;
 
+const MOVIE_DETAIL_QUERY = `
+	query MovieDetail($id: ID!) {
+		movie(id: $id) {
+			id
+			title
+			description
+			releaseDate
+			duration
+			status
+			artUrl
+			genres { id name }
+			credits {
+				id
+				role
+				characterName
+				person { id name }
+			}
+		}
+	}
+`;
+
 const AIRING_NOW: MovieListState = { page: 1, sort: 'newest', genreId: null, status: 'AIRING' };
 
 export async function fetchGenres(fetchFn: typeof fetch): Promise<Genre[]> {
@@ -47,4 +68,12 @@ export async function fetchMovies(
 export async function fetchAiringMovies(fetchFn: typeof fetch): Promise<MovieSummary[]> {
 	const page = await fetchMovies(AIRING_NOW, fetchFn);
 	return page.items;
+}
+
+export async function fetchMovieDetail(
+	id: string,
+	fetchFn: typeof fetch
+): Promise<MovieDetail | null> {
+	const data = await gql<{ movie: MovieDetail | null }>(MOVIE_DETAIL_QUERY, { id }, fetchFn);
+	return data.movie;
 }

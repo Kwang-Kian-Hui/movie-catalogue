@@ -21,3 +21,15 @@ export interface MoviePage {
 	items: MovieSummary[];
 	pageInfo: PageInfo;
 }
+
+export type MovieCredit = {
+	id: string;
+	role: string;
+	characterName: string | null;
+	person: { id: string; name: string };
+};
+
+export type MovieDetail = MovieSummary & {
+	description: string | null;
+	credits: MovieCredit[];
+};
