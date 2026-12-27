@@ -1,4 +1,5 @@
 import type { MovieStatus, MovieCredit } from '#lib/types/movie.ts';
+import type { PersonCredit } from '#lib/types/person.ts';
 import type { SearchOption, SearchResult } from '#lib/types/search.ts';
 
 export type PaginationItem = number | 'gap';
@@ -132,6 +133,12 @@ function moveActiveIndex(current: number, step: 1 | -1, count: number): number {
 	return (current + step + count) % count;
 }
 
+function sortCreditsNewestFirst(credits: PersonCredit[]): PersonCredit[] {
+	return [...credits].sort((a, b) =>
+		(b.movie.releaseDate ?? '').localeCompare(a.movie.releaseDate ?? '')
+	);
+}
+
 export const HELPER = {
 	buildPaginationItems,
 	buildSearchHref,
@@ -144,5 +151,6 @@ export const HELPER = {
 	getScrollEdges,
 	isSearchable,
 	normalizeSearchQuery,
-	moveActiveIndex
+	moveActiveIndex,
+	sortCreditsNewestFirst
 } as const;

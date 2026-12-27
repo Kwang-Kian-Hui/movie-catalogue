@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { HELPER } from './helper';
 import type { MovieCredit } from '#lib/types/movie.ts';
 import type { SearchResult } from '#lib/types/search.ts';
+import type { PersonCredit } from '#lib/types/person.ts';
 
 function creditOf(id: string, role: string, personName = 'Person'): MovieCredit {
 	return { id, role, characterName: null, person: { id: `p-${id}`, name: personName } };
@@ -238,5 +239,37 @@ describe('HELPER.buildSearchOptions', () => {
 
 		expect(options).toHaveLength(1);
 		expect(options[0].group).toBe('all');
+	});
+});
+
+describe('HELPER.sortCreditsNewestFirst', () => {
+	function creditFor(movieId: string, releaseDate: string): PersonCredit {
+		return {
+			role: 'ACTOR',
+			characterName: null,
+			movie: { id: movieId, title: movieId, releaseDate }
+		};
+	}
+
+	it('should return an empty list unchanged', () => {
+		expect(HELPER.sortCreditsNewestFirst([])).toEqual([]);
+	});
+
+	it('should order credits from newest to oldest release date', () => {
+		const old = creditFor('old', '1999-03-31');
+		const recent = creditFor('recent', '2024-05-01');
+		const middle = creditFor('middle', '2010-07-16');
+
+		const sorted = HELPER.sortCreditsNewestFirst([old, recent, middle]);
+
+		expect(sorted.map((credit) => credit.movie.id)).toEqual(['recent', 'middle', 'old']);
+	});
+
+	it('should not modify the original array', () => {
+		const credits = [creditFor('a', '2000-01-01'), creditFor('b', '2020-01-01')];
+
+		HELPER.sortCreditsNewestFirst(credits);
+
+		expect(credits.map((credit) => credit.movie.id)).toEqual(['a', 'b']);
 	});
 });
