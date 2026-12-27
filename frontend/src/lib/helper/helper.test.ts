@@ -1,0 +1,70 @@
+import { describe, expect, it } from 'vitest';
+import { HELPER } from './helper';
+
+describe('HELPER.formatReleaseYear', () => {
+	it('should take the year of an iso date', () => {
+		expect(HELPER.formatReleaseYear('2016-11-11')).toBe('2016');
+	});
+
+	it('should return null for a missing or malformed date', () => {
+		expect(HELPER.formatReleaseYear(null)).toBeNull();
+		expect(HELPER.formatReleaseYear('soon')).toBeNull();
+	});
+});
+
+describe('HELPER.formatDuration', () => {
+	it.each([
+		[45, '45m'],
+		[60, '1h'],
+		[90, '1h 30m'],
+		[125, '2h 5m']
+	])('should format %i minutes as %s', (minutes, expected) => {
+		expect(HELPER.formatDuration(minutes)).toBe(expected);
+	});
+
+	it('should return null for missing or non positive durations', () => {
+		expect(HELPER.formatDuration(null)).toBeNull();
+		expect(HELPER.formatDuration(0)).toBeNull();
+		expect(HELPER.formatDuration(-5)).toBeNull();
+	});
+});
+
+describe('HELPER.formatStatusLabel', () => {
+	it('should return a readable label', () => {
+		expect(HELPER.formatStatusLabel('COMING_SOON')).toBe('Coming soon');
+	});
+});
+
+describe('HELPER.buildPaginationItems', () => {
+	it('should return nothing when there are no pages', () => {
+		expect(HELPER.buildPaginationItems(1, 0)).toEqual([]);
+	});
+
+	it('should return a single page', () => {
+		expect(HELPER.buildPaginationItems(1, 1)).toEqual([1]);
+	});
+
+	it('should list every page when there are few', () => {
+		expect(HELPER.buildPaginationItems(3, 5)).toEqual([1, 2, 3, 4, 5]);
+	});
+
+	it('should show the number instead of a gap that hides one page', () => {
+		expect(HELPER.buildPaginationItems(3, 6)).toEqual([1, 2, 3, 4, 5, 6]);
+	});
+
+	it('should collapse the far end when on the first page', () => {
+		expect(HELPER.buildPaginationItems(1, 10)).toEqual([1, 2, 'gap', 10]);
+	});
+
+	it('should collapse both sides in the middle', () => {
+		expect(HELPER.buildPaginationItems(5, 10)).toEqual([1, 'gap', 4, 5, 6, 'gap', 10]);
+	});
+
+	it('should collapse the near end when on the last page', () => {
+		expect(HELPER.buildPaginationItems(10, 10)).toEqual([1, 'gap', 9, 10]);
+	});
+
+	it('should ignore pages beyond the total', () => {
+		expect(HELPER.buildPaginationItems(99, 2)).toEqual([1, 2]);
+	});
+});

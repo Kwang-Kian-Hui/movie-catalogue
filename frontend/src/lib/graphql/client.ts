@@ -26,7 +26,7 @@ export async function gql<T>(
 	} catch {
 		throw failure('Could not reach the server', 'NETWORK_ERROR');
 	}
-    
+
 	let body: GraphQLResponse<T>;
 	try {
 		body = await response.json();
