@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { forwardToGateway } from './gateway-proxy';
 
-vi.mock('$env/dynamic/private', () => ({
-	env: { GATEWAY_URL: 'http://gateway.test/graphql' }
+vi.mock('$app/env/private', () => ({
+	GATEWAY_URL: 'http://gateway.test/graphql'
 }));
 
 describe('forwardToGateway', () => {
@@ -53,15 +53,5 @@ describe('forwardToGateway', () => {
 		expect(response.status).toBe(502);
 		const body = await response.json();
 		expect(body.errors[0].extensions.code).toBe('SERVICE_UNAVAILABLE');
-	});
-
-	it('should fall back to localhost when GATEWAY_URL is not set', async () => {
-		vi.resetModules();
-		vi.doMock('$env/dynamic/private', () => ({ env: {} }));
-		const { forwardToGateway: forwardWithDefault } = await import('./gateway-proxy');
-		const fetchFn = vi.fn().mockResolvedValue(Response.json({ data: {} }));
-		await forwardWithDefault('{}', fetchFn);
-
-		expect(fetchFn.mock.calls[0][0]).toBe('http://localhost:8080/graphql');
 	});
 });

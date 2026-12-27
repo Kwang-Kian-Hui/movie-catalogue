@@ -1,14 +1,13 @@
-import { env } from '$env/dynamic/private';
-
-const gatewayUrl = env.GATEWAY_URL ?? 'http://localhost:8080/graphql';
+import { GATEWAY_URL } from '$app/env/private';
 
 export async function forwardToGateway(
 	body: string,
-	fetchFn: typeof fetch,
+	fetchFn: typeof fetch
 ): Promise<Response> {
 	let upstream: Response;
+
 	try {
-		upstream = await fetchFn(gatewayUrl, {
+		upstream = await fetchFn(GATEWAY_URL, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json', accept: 'application/json' },
 			body
