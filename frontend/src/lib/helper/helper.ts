@@ -1,6 +1,9 @@
 import type { MovieStatus, MovieCredit } from '#lib/types/movie.ts';
+import type { SearchOption, SearchResult } from '#lib/types/search.ts';
 
 export type PaginationItem = number | 'gap';
+
+export const SEARCH_MIN_LENGTH = 2;
 
 const STATUS_LABELS: Record<MovieStatus, string> = {
 	COMING_SOON: 'Coming soon',
@@ -30,6 +33,38 @@ function buildPaginationItems(current: number, total: number): PaginationItem[] 
 	});
 
 	return items;
+}
+
+function buildSearchHref(normalizedQuery: string): string {
+	return `/search?q=${encodeURIComponent(normalizedQuery)}`;
+}
+
+function buildSearchOptions(result: SearchResult, normalizedQuery: string): SearchOption[] {
+	const movies: SearchOption[] = result.movies.map((movie) => ({
+		id: `movie-${movie.id}`,
+		group: 'movies',
+		label: movie.title,
+		detail: formatReleaseYear(movie.releaseDate),
+		href: `/movies/${movie.id}`
+	}));
+
+	const people: SearchOption[] = result.people.map((person) => ({
+		id: `person-${person.id}`,
+		group: 'people',
+		label: person.name,
+		detail: null,
+		href: `/people/${person.id}`
+	}));
+
+	const all: SearchOption = {
+		id: 'all',
+		group: 'all',
+		label: `See all results for “${normalizedQuery}”`,
+		detail: null,
+		href: buildSearchHref(normalizedQuery)
+	};
+
+	return [...movies, ...people, all];
 }
 
 function formatDuration(minutes: number | null): string | null {
@@ -83,12 +118,31 @@ function getScrollEdges(scrollLeft: number, clientWidth: number, scrollWidth: nu
 	};
 }
 
+function isSearchable(normalizedQuery: string): boolean {
+	return normalizedQuery.length >= SEARCH_MIN_LENGTH;
+}
+
+function normalizeSearchQuery(raw: string): string {
+	return raw.trim().replace(/\s+/g, ' ');
+}
+
+function moveActiveIndex(current: number, step: 1 | -1, count: number): number {
+	if (count === 0) return -1;
+	if (current === -1) return step === 1 ? 0 : count - 1;
+	return (current + step + count) % count;
+}
+
 export const HELPER = {
 	buildPaginationItems,
+	buildSearchHref,
+	buildSearchOptions,
 	formatDuration,
 	formatReleaseYear,
 	formatRoleLabel,
 	formatStatusLabel,
 	getGroupedCredits,
-	getScrollEdges
+	getScrollEdges,
+	isSearchable,
+	normalizeSearchQuery,
+	moveActiveIndex
 } as const;

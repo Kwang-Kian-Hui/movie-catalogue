@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HELPER } from './helper';
 import type { MovieCredit } from '#lib/types/movie.ts';
+import type { SearchResult } from '#lib/types/search.ts';
 
 function creditOf(id: string, role: string, personName = 'Person'): MovieCredit {
 	return { id, role, characterName: null, person: { id: `p-${id}`, name: personName } };
@@ -145,5 +146,97 @@ describe('HELPER.getGroupedCredits', () => {
 
 		expect(result.cast).toHaveLength(2);
 		expect(result.crew).toEqual([]);
+	});
+});
+
+describe('HELPER.normalizeSearchQuery', () => {
+	it('should trim surrounding whitespace', () => {
+		expect(HELPER.normalizeSearchQuery('  arrival ')).toBe('arrival');
+	});
+
+	it('should collapse repeated inner whitespace', () => {
+		expect(HELPER.normalizeSearchQuery('blade   runner')).toBe('blade runner');
+	});
+
+	it('should return an empty string for blank input', () => {
+		expect(HELPER.normalizeSearchQuery('   ')).toBe('');
+	});
+});
+
+describe('HELPER.isSearchable', () => {
+	it('should reject an empty query', () => {
+		expect(HELPER.isSearchable('')).toBe(false);
+	});
+
+	it('should reject a query shorter than the minimum', () => {
+		expect(HELPER.isSearchable('a')).toBe(false);
+	});
+
+	it('should accept a query at the minimum length', () => {
+		expect(HELPER.isSearchable('ab')).toBe(true);
+	});
+});
+
+describe('HELPER.buildSearchHref', () => {
+	it('should encode special characters', () => {
+		expect(HELPER.buildSearchHref('a&b c')).toBe('/search?q=a%26b%20c');
+	});
+});
+
+describe('HELPER.moveActiveIndex', () => {
+	it('should return -1 when there are no options', () => {
+		expect(HELPER.moveActiveIndex(-1, 1, 0)).toBe(-1);
+	});
+
+	it('should select the first option when moving down from nothing', () => {
+		expect(HELPER.moveActiveIndex(-1, 1, 3)).toBe(0);
+	});
+
+	it('should select the last option when moving up from nothing', () => {
+		expect(HELPER.moveActiveIndex(-1, -1, 3)).toBe(2);
+	});
+
+	it('should wrap from the last option to the first', () => {
+		expect(HELPER.moveActiveIndex(2, 1, 3)).toBe(0);
+	});
+
+	it('should wrap from the first option to the last', () => {
+		expect(HELPER.moveActiveIndex(0, -1, 3)).toBe(2);
+	});
+});
+
+describe('HELPER.buildSearchOptions', () => {
+	const result: SearchResult = {
+		movies: [{ id: 'm1', title: 'Arrival', releaseDate: '2016-11-11' }],
+		people: [{ id: 'p1', name: 'Amy Adams' }]
+	};
+
+	it('should list movies, then people, then the see-all option', () => {
+		const options = HELPER.buildSearchOptions(result, 'ar');
+
+		expect(options.map((option) => option.group)).toEqual(['movies', 'people', 'all']);
+	});
+
+	it('should link to the detail pages', () => {
+		const options = HELPER.buildSearchOptions(result, 'ar');
+
+		expect(options.map((option) => option.href)).toEqual([
+			'/movies/m1',
+			'/people/p1',
+			'/search?q=ar'
+		]);
+	});
+
+	it('should give movies the release year as detail', () => {
+		const [movie] = HELPER.buildSearchOptions(result, 'ar');
+
+		expect(movie.detail).toBe(HELPER.formatReleaseYear('2016-11-11'));
+	});
+
+	it('should still offer see-all when nothing matched', () => {
+		const options = HELPER.buildSearchOptions({ movies: [], people: [] }, 'zz');
+
+		expect(options).toHaveLength(1);
+		expect(options[0].group).toBe('all');
 	});
 });

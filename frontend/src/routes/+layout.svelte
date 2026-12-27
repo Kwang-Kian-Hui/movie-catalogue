@@ -2,6 +2,7 @@
 	import './layout.css';
 	import { page } from '$app/state';
 	import { isActivePath } from '#lib/nav.ts';
+	import SearchBox from '#lib/components/SearchBox.svelte';
 
 	let { children } = $props();
 
@@ -19,7 +20,7 @@
 
 <a
 	href="#main"
-	class="sr-only rounded-md bg-white px-3 py-2 focus:not-sr-only focus:absolute focus:left-2 focus:top-2"
+	class="sr-only rounded-md bg-white px-3 py-2 focus:not-sr-only focus:absolute focus:top-2 focus:left-2"
 >
 	Skip to content
 </a>
@@ -60,6 +61,9 @@
 					</a>
 				{/each}
 			</nav>
+			<div class="order-last w-full sm:order-none sm:w-72">
+				<SearchBox />
+			</div>
 		</div>
 	</header>
 
