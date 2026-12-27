@@ -68,3 +68,25 @@ describe('HELPER.buildPaginationItems', () => {
 		expect(HELPER.buildPaginationItems(99, 2)).toEqual([1, 2]);
 	});
 });
+
+describe('HELPER.getScrollEdges', () => {
+	it('should be at the start when not scrolled', () => {
+		expect(HELPER.getScrollEdges(0, 300, 900)).toEqual({ atStart: true, atEnd: false });
+	});
+
+	it('should be in the middle when scrolled part way', () => {
+		expect(HELPER.getScrollEdges(300, 300, 900)).toEqual({ atStart: false, atEnd: false });
+	});
+
+	it('should be at the end when fully scrolled', () => {
+		expect(HELPER.getScrollEdges(600, 300, 900)).toEqual({ atStart: false, atEnd: true });
+	});
+
+	it('should treat a fractional position near the end as the end', () => {
+		expect(HELPER.getScrollEdges(599.5, 300, 900).atEnd).toBe(true);
+	});
+
+	it('should be at both edges when the content fits', () => {
+		expect(HELPER.getScrollEdges(0, 900, 600)).toEqual({ atStart: true, atEnd: true });
+	});
+});

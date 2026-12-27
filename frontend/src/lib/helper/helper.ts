@@ -49,9 +49,19 @@ function buildPaginationItems(current: number, total: number): PaginationItem[] 
 	return items;
 }
 
+function getScrollEdges(scrollLeft: number, clientWidth: number, scrollWidth: number) {
+	const tolerance = 1;
+
+	return {
+		atStart: scrollLeft <= tolerance,
+		atEnd: scrollLeft + clientWidth >= scrollWidth - tolerance
+	};
+}
+
 export const HELPER = {
 	formatStatusLabel,
 	formatReleaseYear,
 	formatDuration,
-	buildPaginationItems
+	buildPaginationItems,
+	getScrollEdges,
 } as const;

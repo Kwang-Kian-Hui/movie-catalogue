@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fetchGenres, fetchMovies } from './movies';
+import { fetchGenres, fetchMovies, fetchAiringMovies } from './movies';
 
 const state = { page: 2, sort: 'title-asc' as const, genreId: 'g1', status: 'ENDED' as const };
 
@@ -29,5 +29,25 @@ describe('fetchMovies', () => {
 			status: 'ENDED'
 		});
 		expect(result).toEqual(page);
+	});
+});
+
+describe('fetchAiringMovies', () => {
+	it('should request the newest airing movies and return the items', async () => {
+		const items = [{ id: 'm1', title: 'Arrival' }];
+		const page = { items, pageInfo: { page: 0, size: 10, totalItems: 1, totalPages: 1 } };
+		const fetchFn = vi.fn().mockResolvedValue(Response.json({ data: { movies: page } }));
+
+		const result = await fetchAiringMovies(fetchFn);
+
+		const sent = JSON.parse(fetchFn.mock.calls[0][1].body);
+		expect(sent.variables).toMatchObject({
+			page: 0,
+			status: 'AIRING',
+			sortField: 'RELEASE_DATE',
+			sortDirection: 'DESC',
+			genreId: null
+		});
+		expect(result).toEqual(items);
 	});
 });
