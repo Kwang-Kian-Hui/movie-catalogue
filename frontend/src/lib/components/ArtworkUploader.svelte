@@ -7,10 +7,11 @@
 	type Props = {
 		initialUrl?: string | null;
 		onUploaded: (movieArtId: string) => void;
+		onUploadingChange?: (busy: boolean) => void;
 		onRemoved: () => void;
 	};
 
-	let { initialUrl = null, onUploaded, onRemoved }: Props = $props();
+	let { initialUrl = null, onUploaded, onRemoved, onUploadingChange }: Props = $props();
 
 	type Status = 'idle' | 'uploading' | 'done' | 'error';
 
@@ -29,6 +30,10 @@
 		return () => {
 			if (url) URL.revokeObjectURL(url);
 		};
+	});
+
+	$effect(() => {
+		onUploadingChange?.(status === 'uploading');
 	});
 
 	function messageFor(error: unknown): string {

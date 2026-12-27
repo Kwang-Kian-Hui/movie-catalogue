@@ -1,4 +1,4 @@
-import type { PageInfo } from "./common";
+import type { PageInfo } from './common';
 
 export type MovieStatus = 'COMING_SOON' | 'AIRING' | 'CANCELLED' | 'ENDED';
 
@@ -31,5 +31,16 @@ export type MovieCredit = {
 
 export type MovieDetail = MovieSummary & {
 	description: string | null;
+	movieArtId: string | null;
 	credits: MovieCredit[];
+};
+
+export type MovieInput = {
+	title: string;
+	description: string | null;
+	releaseDate: string;
+	duration: number;
+	status: string;
+	genreIds: string[];
+	movieArtId: string | null;
 };

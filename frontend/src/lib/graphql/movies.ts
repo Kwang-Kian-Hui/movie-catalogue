@@ -1,6 +1,6 @@
 import { gql } from '#lib/graphql/client.ts';
 import { toQueryVariables, type MovieListState } from '#lib/movie-list.ts';
-import type { Genre, MovieDetail, MoviePage, MovieSummary } from '#lib/types/movie.ts';
+import type { Genre, MovieDetail, MovieInput, MoviePage, MovieSummary } from '#lib/types/movie.ts';
 
 const GENRES_QUERY = `
 	query Genres {
@@ -39,6 +39,7 @@ const MOVIE_DETAIL_QUERY = `
 			duration
 			status
 			artUrl
+            movieArtId
 			genres { id name }
 			credits {
 				id
@@ -47,6 +48,18 @@ const MOVIE_DETAIL_QUERY = `
 				person { id name }
 			}
 		}
+	}
+`;
+
+const CREATE_MOVIE_MUTATION = `
+	mutation CreateMovie($input: MovieInput!) {
+		createMovie(input: $input) { id }
+	}
+`;
+
+const UPDATE_MOVIE_MUTATION = `
+	mutation UpdateMovie($id: ID!, $input: MovieInput!) {
+		updateMovie(id: $id, input: $input) { id }
 	}
 `;
 
@@ -76,4 +89,29 @@ export async function fetchMovieDetail(
 ): Promise<MovieDetail | null> {
 	const data = await gql<{ movie: MovieDetail | null }>(MOVIE_DETAIL_QUERY, { id }, fetchFn);
 	return data.movie;
+}
+
+export async function createMovie(
+	input: MovieInput,
+	fetchFn: typeof fetch = fetch
+): Promise<{ id: string }> {
+	const data = await gql<{ createMovie: { id: string } }>(
+		CREATE_MOVIE_MUTATION,
+		{ input },
+		fetchFn
+	);
+	return data.createMovie;
+}
+
+export async function updateMovie(
+	id: string,
+	input: MovieInput,
+	fetchFn: typeof fetch = fetch
+): Promise<{ id: string }> {
+	const data = await gql<{ updateMovie: { id: string } }>(
+		UPDATE_MOVIE_MUTATION,
+		{ id, input },
+		fetchFn
+	);
+	return data.updateMovie;
 }

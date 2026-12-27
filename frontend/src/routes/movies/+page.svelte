@@ -33,11 +33,12 @@
 	<title>Movies · Movie Catalogue</title>
 </svelte:head>
 
-<div class="flex flex-wrap items-end justify-between gap-4">
+<div class="flex flex-wrap items-end justify-between gap-3">
 	<div>
 		<h1 class="text-2xl font-bold tracking-tight">Movies</h1>
 		<p class="text-sm text-slate-500">{data.movies.pageInfo.totalItems} movies</p>
 	</div>
+	<a href="/movies/new" class="btn btn-primary">Add movie</a>
 
 	<div class="flex flex-wrap gap-3">
 		<div class="flex flex-col gap-1">

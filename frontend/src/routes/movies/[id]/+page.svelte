@@ -33,12 +33,15 @@
 		</div>
 
 		<div class="min-w-0 flex-1">
-			<h1 class="text-3xl font-bold tracking-tight">{movie.title}</h1>
+			<div class="flex flex-wrap items-start justify-between gap-3">
+				<h1 class="text-3xl font-bold tracking-tight">{movie.title}</h1>
+				<a href="/movies/{movie.id}/edit" class="btn btn-secondary">Edit</a>
+			</div>
 
 			<p class="mt-1 text-slate-600">
-				{HELPER.formatReleaseYear(movie.releaseDate)} · {HELPER.formatDuration(
-					movie.duration
-				)} · {HELPER.formatStatusLabel(movie.status)}
+				{HELPER.formatReleaseYear(movie.releaseDate)} · {HELPER.formatDuration(movie.duration)} · {HELPER.formatStatusLabel(
+					movie.status
+				)}
 			</p>
 
 			{#if movie.genres.length > 0}
