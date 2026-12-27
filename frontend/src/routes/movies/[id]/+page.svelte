@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { HELPER } from '#lib/helper/helper.ts';
 	import type { PageProps } from './$types';
+	import DeleteMovieButton from '#lib/components/DeleteMovieButton.svelte';
 
 	let { data }: PageProps = $props();
 
@@ -35,7 +36,10 @@
 		<div class="min-w-0 flex-1">
 			<div class="flex flex-wrap items-start justify-between gap-3">
 				<h1 class="text-3xl font-bold tracking-tight">{movie.title}</h1>
-				<a href="/movies/{movie.id}/edit" class="btn btn-secondary">Edit</a>
+				<div>
+					<a href="/movies/{movie.id}/edit" class="btn btn-secondary">Edit</a>
+					<DeleteMovieButton {movie} />
+				</div>
 			</div>
 
 			<p class="mt-1 text-slate-600">

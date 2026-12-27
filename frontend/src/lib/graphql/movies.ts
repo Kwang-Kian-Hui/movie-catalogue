@@ -1,6 +1,7 @@
 import { gql } from '#lib/graphql/client.ts';
 import { toQueryVariables, type MovieListState } from '#lib/movie-list.ts';
 import type { Genre, MovieDetail, MovieInput, MoviePage, MovieSummary } from '#lib/types/movie.ts';
+import { GraphQLError } from '#lib/graphql/errors.ts';
 
 const GENRES_QUERY = `
 	query Genres {
@@ -63,7 +64,14 @@ const UPDATE_MOVIE_MUTATION = `
 	}
 `;
 
+const DELETE_MOVIE_MUTATION = `
+	mutation DeleteMovie($id: ID!) {
+		deleteMovie(id: $id)
+	}
+`;
+
 const AIRING_NOW: MovieListState = { page: 1, sort: 'newest', genreId: null, status: 'AIRING' };
+export type DeleteMovieOutcome = 'deleted' | 'already-gone';
 
 export async function fetchGenres(fetchFn: typeof fetch): Promise<Genre[]> {
 	const data = await gql<{ genres: Genre[] }>(GENRES_QUERY, {}, fetchFn);
@@ -114,4 +122,17 @@ export async function updateMovie(
 		fetchFn
 	);
 	return data.updateMovie;
+}
+
+export async function deleteMovie(
+	id: string,
+	fetchFn: typeof fetch = fetch
+): Promise<DeleteMovieOutcome> {
+	try {
+		await gql<{ deleteMovie: string }>(DELETE_MOVIE_MUTATION, { id }, fetchFn);
+		return 'deleted';
+	} catch (e) {
+		if (e instanceof GraphQLError && e.code === 'NOT_FOUND') return 'already-gone';
+		throw e;
+	}
 }

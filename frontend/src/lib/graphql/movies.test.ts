@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fetchGenres, fetchMovies, fetchAiringMovies, fetchMovieDetail } from './movies';
+import {
+	fetchGenres,
+	fetchMovies,
+	fetchAiringMovies,
+	fetchMovieDetail,
+	deleteMovie
+} from './movies';
 
 const state = { page: 2, sort: 'title-asc' as const, genreId: 'g1', status: 'ENDED' as const };
 
@@ -75,5 +81,37 @@ describe('fetchMovieDetail', () => {
 		const fetchFn = vi.fn().mockResolvedValue(Response.json(body));
 
 		await expect(fetchMovieDetail('missing', fetchFn)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+	});
+});
+
+describe('deleteMovie', () => {
+	it('should send the id and report the movie as deleted', async () => {
+		const fetchFn = vi.fn().mockResolvedValue(Response.json({ data: { deleteMovie: 'm1' } }));
+
+		const outcome = await deleteMovie('m1', fetchFn);
+
+		const sent = JSON.parse(fetchFn.mock.calls[0][1].body);
+		expect(sent.variables).toEqual({ id: 'm1' });
+		expect(outcome).toBe('deleted');
+	});
+
+	it('should treat NOT_FOUND as already deleted', async () => {
+		const body = { errors: [{ message: 'gone', extensions: { code: 'NOT_FOUND' } }] };
+		const fetchFn = vi.fn().mockResolvedValue(Response.json(body));
+
+		expect(await deleteMovie('m1', fetchFn)).toBe('already-gone');
+	});
+
+	it('should rethrow other gateway errors', async () => {
+		const body = { errors: [{ message: 'down', extensions: { code: 'SERVICE_UNAVAILABLE' } }] };
+		const fetchFn = vi.fn().mockResolvedValue(Response.json(body));
+
+		await expect(deleteMovie('m1', fetchFn)).rejects.toMatchObject({ code: 'SERVICE_UNAVAILABLE' });
+	});
+
+	it('should rethrow a network failure', async () => {
+		const fetchFn = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
+
+		await expect(deleteMovie('m1', fetchFn)).rejects.toMatchObject({ code: 'NETWORK_ERROR' });
 	});
 });
