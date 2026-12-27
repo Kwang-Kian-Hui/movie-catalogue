@@ -10,7 +10,7 @@
 		type MovieListState,
 		type SortId
 	} from '#lib/movie-list.ts';
-	import type { MovieStatus } from '#lib/types.ts';
+	import type { MovieStatus } from '#lib/types/movie.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();

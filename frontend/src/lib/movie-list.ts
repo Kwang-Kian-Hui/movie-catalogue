@@ -1,4 +1,4 @@
-import type { MovieStatus } from '#lib/types.ts';
+import type { MovieStatus } from '#lib/types/movie.ts';
 
 export const SORT_OPTIONS = [
 	{ id: 'newest', label: 'Newest releases', sortField: 'RELEASE_DATE', sortDirection: 'DESC' },

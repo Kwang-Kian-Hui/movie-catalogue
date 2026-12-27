@@ -1,6 +1,6 @@
 import { fetchAiringMovies } from '#lib/graphql/movies.ts';
 import { GraphQLError } from '#lib/graphql/errors.ts';
-import type { MovieSummary } from '#lib/types.ts';
+import type { MovieSummary } from '#lib/types/movie.ts';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ fetch }) => {

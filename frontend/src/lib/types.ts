@@ -1,3 +1,5 @@
+import type { PageInfo } from "./common";
+
 export type MovieStatus = 'COMING_SOON' | 'AIRING' | 'CANCELLED' | 'ENDED';
 
 export interface Genre {
@@ -13,13 +15,6 @@ export interface MovieSummary {
 	duration: number | null;
 	artUrl: string | null;
 	genres: Genre[];
-}
-
-export interface PageInfo {
-	page: number;
-	size: number;
-	totalItems: number;
-	totalPages: number;
 }
 
 export interface MoviePage {

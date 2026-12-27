@@ -1,7 +1,7 @@
 <script lang="ts">
 	import MovieCard from '#lib/components/MovieCard.svelte';
 	import { HELPER } from '#lib/helper/helper.ts';
-	import type { MovieSummary } from '#lib/types.ts';
+	import type { MovieSummary } from '#lib/types/movie.ts';
 
 	let { movies, label }: { movies: MovieSummary[]; label: string } = $props();
 

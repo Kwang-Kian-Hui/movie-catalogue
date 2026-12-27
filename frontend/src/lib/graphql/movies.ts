@@ -1,6 +1,6 @@
 import { gql } from '#lib/graphql/client.ts';
 import { toQueryVariables, type MovieListState } from '#lib/movie-list.ts';
-import type { Genre, MoviePage, MovieSummary } from '#lib/types.ts';
+import type { Genre, MoviePage, MovieSummary } from '#lib/types/movie.ts';
 
 const GENRES_QUERY = `
 	query Genres {

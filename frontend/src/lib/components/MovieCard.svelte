@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { HELPER } from '#lib/helper/helper.ts';
-	import type { MovieStatus, MovieSummary } from '#lib/types.ts';
+	import type { MovieStatus, MovieSummary } from '#lib/types/movie.ts';
 
 	let { movie }: { movie: MovieSummary } = $props();
 

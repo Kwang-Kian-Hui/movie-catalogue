@@ -1,4 +1,4 @@
-import type { MovieStatus } from '#lib/types.ts';
+import type { MovieStatus } from '#lib/types/movie.ts';
 
 export type PaginationItem = number | 'gap';
 
