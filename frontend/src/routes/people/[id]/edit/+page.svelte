@@ -3,6 +3,7 @@
 	import { updatePerson } from '#lib/graphql/people.ts';
 	import PersonForm from '#lib/components/PersonForm.svelte';
 	import { toPersonFormValues } from '#lib/person-form.ts';
+	import { toasts } from '#lib/toast.svelte.ts';
 	import type { PersonInput } from '#lib/types/person.ts';
 	import type { PageProps } from './$types';
 
@@ -10,6 +11,7 @@
 
 	async function save(input: PersonInput) {
 		await updatePerson(data.person.id, input);
+		toasts.success('Person updated');
 		await goto(`/people/${data.person.id}`);
 	}
 </script>

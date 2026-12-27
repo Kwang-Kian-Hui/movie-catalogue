@@ -1,9 +1,10 @@
 <script lang="ts">
 	import { goto, refreshAll } from '$app/navigation';
-	import CreditsManager from '#lib/components/CreditsManager.svelte';
 	import { updateMovie } from '#lib/graphql/movies.ts';
+	import CreditsManager from '#lib/components/CreditsManager.svelte';
 	import MovieForm from '#lib/components/MovieForm.svelte';
 	import { toFormValues } from '#lib/movie-form.ts';
+	import { toasts } from '#lib/toast.svelte.ts';
 	import type { MovieInput } from '#lib/types/movie.ts';
 	import type { PageProps } from './$types';
 
@@ -11,6 +12,7 @@
 
 	async function save(input: MovieInput) {
 		await updateMovie(data.movie.id, input);
+		toasts.success('Movie updated');
 		await goto(`/movies/${data.movie.id}`);
 	}
 </script>

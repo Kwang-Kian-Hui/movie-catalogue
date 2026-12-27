@@ -2,16 +2,18 @@
 	import { goto } from '$app/navigation';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import { GraphQLError } from '#lib/graphql/errors.ts';
+	import { toasts } from '#lib/toast.svelte.ts';
 
 	type Props = {
 		title: string;
 		message: string;
 		confirmLabel: string;
 		redirectTo: string;
+		successMessage: string;
 		onDelete: () => Promise<unknown>;
 	};
 
-	let { title, message, confirmLabel, redirectTo, onDelete }: Props = $props();
+	let { title, message, confirmLabel, redirectTo, successMessage, onDelete }: Props = $props();
 
 	let open = $state(false);
 	let pending = $state(false);
@@ -31,6 +33,7 @@
 		error = null;
 		try {
 			await onDelete();
+			toasts.success(successMessage);
 			await goto(redirectTo);
 		} catch (e) {
 			error =

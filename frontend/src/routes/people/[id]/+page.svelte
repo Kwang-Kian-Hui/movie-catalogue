@@ -26,6 +26,7 @@
 				message="“{person.name}” will be permanently deleted. People who are still credited on a movie can't be deleted: remove their credits first."
 				confirmLabel="Delete person"
 				redirectTo="/people"
+				successMessage="Person Deleted"
 				onDelete={() => deletePerson(person.id)}
 			/>
 		</div>

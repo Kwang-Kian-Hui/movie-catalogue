@@ -14,6 +14,7 @@
 	import { PEOPLE_ROLES } from '#lib/people-list.ts';
 	import type { MovieCredit } from '#lib/types/movie.ts';
 	import type { SearchPerson } from '#lib/types/search.ts';
+	import { toasts } from '#lib/toast.svelte.ts';
 
 	type Props = {
 		movieId: string;
@@ -61,6 +62,7 @@
 		addError = null;
 		try {
 			await addMovieCredit(movieId, values.personId, toCreditDetails(values));
+			toasts.success('Credit added');
 			newPerson = null;
 			newRole = CHARACTER_ROLE;
 			newCharacter = '';
@@ -105,6 +107,7 @@
 		editError = null;
 		try {
 			await updateMovieCredit(credit.id, toCreditDetails(values));
+			toasts.success('Credit updated');
 			editingId = null;
 			await onChanged();
 		} catch (error) {
@@ -126,6 +129,7 @@
 		removeError = null;
 		try {
 			await deleteMovieCredit(removing.id);
+			toasts.success('Credit removed');
 			removing = null;
 			await onChanged();
 		} catch (error) {

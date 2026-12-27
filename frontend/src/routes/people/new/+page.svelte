@@ -3,10 +3,12 @@
 	import { createPerson } from '#lib/graphql/people.ts';
 	import PersonForm from '#lib/components/PersonForm.svelte';
 	import { EMPTY_PERSON_FORM } from '#lib/person-form.ts';
+	import { toasts } from '#lib/toast.svelte.ts';
 	import type { PersonInput } from '#lib/types/person.ts';
 
 	async function save(input: PersonInput) {
 		const created = await createPerson(input);
+		toasts.success('Person added');
 		await goto(`/people/${created.id}`);
 	}
 </script>

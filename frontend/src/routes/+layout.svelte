@@ -4,6 +4,7 @@
 	import { isActivePath } from '#lib/nav.ts';
 	import SearchBox from '#lib/components/SearchBox.svelte';
 	import { navigating } from '$app/state';
+	import Toaster from '#lib/components/Toaster.svelte';
 
 	let showProgress = $state(false);
 	let { children } = $props();
@@ -96,3 +97,5 @@
 		Movie Catalogue
 	</footer>
 </div>
+
+<Toaster />

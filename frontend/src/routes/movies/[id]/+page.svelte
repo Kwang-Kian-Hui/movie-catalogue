@@ -44,6 +44,7 @@
 						message="“{movie.title}” and its artwork will be permanently deleted. This can't be undone."
 						confirmLabel="Delete movie"
 						redirectTo="/movies"
+                        successMessage="Movie Deleted"
 						onDelete={() => deleteMovie(movie.id)}
 					/>
 				</div>
