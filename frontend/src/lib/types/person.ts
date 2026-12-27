@@ -18,3 +18,8 @@ export type PersonPage = {
 	items: PersonSummary[];
 	pageInfo: PageInfo;
 };
+
+export type PersonInput = {
+	name: string;
+	description: string | null;
+};

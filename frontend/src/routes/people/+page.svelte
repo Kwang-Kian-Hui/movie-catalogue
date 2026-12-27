@@ -37,8 +37,10 @@
 </svelte:head>
 
 <div class="flex flex-wrap items-end justify-between gap-4">
-	<h1 class="text-2xl font-bold tracking-tight">Cast and creators</h1>
-
+	<div class="flex flex-wrap items-end gap-4">
+		<h1 class="text-2xl font-bold tracking-tight">Cast and creators</h1>
+		<a href="/people/new" class="btn btn-primary">Add person</a>
+	</div>
 	<div>
 		<label for="role-filter" class="block text-sm font-medium text-slate-700">Role</label>
 		<select

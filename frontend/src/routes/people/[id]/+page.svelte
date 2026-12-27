@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { HELPER } from '#lib/helper/helper.ts';
 	import type { PageProps } from './$types';
+	import ConfirmDeleteButton from '#lib/components/ConfirmDeleteButton.svelte';
+	import { deletePerson } from '#lib/graphql/people.ts';
 
 	let { data }: PageProps = $props();
 
@@ -15,7 +17,19 @@
 <a href="/people" class="text-sm font-medium text-brand-700 hover:underline">← Cast and creators</a>
 
 <article class="mt-4">
-	<h1 class="text-3xl font-bold tracking-tight">{person.name}</h1>
+	<div class="flex flex-wrap items-start justify-between gap-3">
+		<h1 class="text-3xl font-bold tracking-tight">{person.name}</h1>
+		<div class="flex gap-2">
+			<a href="/people/{person.id}/edit" class="btn btn-secondary">Edit</a>
+			<ConfirmDeleteButton
+				title="Delete this person?"
+				message="“{person.name}” will be permanently deleted. People who are still credited on a movie can't be deleted: remove their credits first."
+				confirmLabel="Delete person"
+				redirectTo="/people"
+				onDelete={() => deletePerson(person.id)}
+			/>
+		</div>
+	</div>
 
 	<p class="mt-3 max-w-prose whitespace-pre-line text-slate-800">
 		{person.description ?? 'No description yet.'}

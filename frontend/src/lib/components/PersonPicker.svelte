@@ -93,7 +93,18 @@
 			{:else if loading && !people}
 				<p class="p-3 text-slate-600">Searching…</p>
 			{:else if people && people.length === 0}
-				<p class="p-3 text-slate-600">No people found for “{normalized}”.</p>
+				<p class="p-3 text-slate-600">
+					No people found for “{normalized}”.
+					<a
+						href="/people/new"
+						target="_blank"
+						rel="noopener"
+						class="font-medium text-brand-700 hover:underline"
+					>
+						Create a new person
+					</a>
+					(opens in a new tab), then search again.
+				</p>
 			{:else if people}
 				<ul>
 					{#each people as person (person.id)}
