@@ -3,20 +3,41 @@
 	import { page } from '$app/state';
 	import { isActivePath } from '#lib/nav.ts';
 	import SearchBox from '#lib/components/SearchBox.svelte';
+	import { navigating } from '$app/state';
 
+	let showProgress = $state(false);
 	let { children } = $props();
-
 	const links = [
 		{ href: '/movies', label: 'Movies' },
 		{ href: '/people', label: 'Cast and creators' }
 	];
-
 	let menuOpen = $state(false);
+
+	$effect(() => {
+		if (!navigating.to) {
+			showProgress = false;
+			return;
+		}
+		const timer = setTimeout(() => (showProgress = true), 150);
+		return () => clearTimeout(timer);
+	});
 </script>
 
 <svelte:head>
 	<title>Movie Catalogue</title>
 </svelte:head>
+
+{#if showProgress}
+	<div
+		role="progressbar"
+		aria-label="Loading page"
+		class="fixed inset-x-0 top-0 z-50 h-1 overflow-hidden bg-brand-100"
+	>
+		<div
+			class="h-full w-1/3 animate-progress bg-brand-600 motion-reduce:w-full motion-reduce:animate-none"
+		></div>
+	</div>
+{/if}
 
 <a
 	href="#main"

@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { refreshAll } from '$app/navigation';
+	import EmptyState from '#lib/components/EmptyState.svelte';
+	import LoadErrorBanner from '#lib/components/LoadErrorBanner.svelte';
 	import MovieCarousel from '#lib/components/MovieCarousel.svelte';
 	import type { PageProps } from './$types';
 
@@ -28,19 +29,9 @@
 	</div>
 
 	{#if data.loadError}
-		<div
-			role="alert"
-			class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"
-		>
-			<span>{data.loadError}</span>
-			<button type="button" class="btn btn-secondary" onclick={() => refreshAll()}>
-				Try again
-			</button>
-		</div>
+		<LoadErrorBanner message={data.loadError} />
 	{:else if data.airing.length === 0}
-		<p class="rounded-lg border border-dashed border-slate-300 p-8 text-center text-slate-600">
-			Nothing is airing right now.
-		</p>
+		<EmptyState title="Nothing is airing right now." />
 	{:else}
 		<MovieCarousel movies={data.airing} label="Airing now" />
 	{/if}

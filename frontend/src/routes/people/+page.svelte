@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { navigating } from '$app/state';
-	import PersonCard from '#lib/components/PersonCard.svelte';
+	import EmptyState from '#lib/components/EmptyState.svelte';
 	import Pagination from '#lib/components/Pagination.svelte';
+	import PersonCard from '#lib/components/PersonCard.svelte';
 	import { HELPER } from '#lib/helper/helper.ts';
 	import {
 		PEOPLE_ROLES,
@@ -41,6 +42,7 @@
 		<h1 class="text-2xl font-bold tracking-tight">Cast and creators</h1>
 		<a href="/people/new" class="btn btn-primary">Add person</a>
 	</div>
+
 	<div>
 		<label for="role-filter" class="block text-sm font-medium text-slate-700">Role</label>
 		<select
@@ -58,17 +60,19 @@
 </div>
 
 {#if data.people.items.length === 0}
-	<div class="mt-6 rounded-lg border border-dashed border-slate-300 p-8 text-center text-slate-600">
+	<div class="mt-6">
 		{#if listState.page > 1}
-			<p>There is no page {listState.page}.</p>
-			<a
-				href={hrefFor({ ...listState, page: 1 })}
-				class="mt-2 inline-block text-brand-700 hover:underline"
-			>
-				Go to the first page
-			</a>
+			<EmptyState
+				title="There is no page {listState.page}."
+				actionHref={hrefFor({ ...listState, page: 1 })}
+				actionLabel="Go to the first page"
+			/>
 		{:else}
-			<p>No people found{listState.role ? ' for this role' : ''}.</p>
+			<EmptyState
+				title="No people found{listState.role ? ' for this role' : ''}."
+				actionHref={listState.role ? '/people' : undefined}
+				actionLabel={listState.role ? 'Clear filter' : undefined}
+			/>
 		{/if}
 	</div>
 {:else}
