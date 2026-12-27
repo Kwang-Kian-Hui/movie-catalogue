@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { HELPER } from '#lib/helper/helper.ts';
 	import type { PageProps } from './$types';
-	import DeleteMovieButton from '#lib/components/DeleteMovieButton.svelte';
+	import ConfirmDeleteButton from '#lib/components/ConfirmDeleteButton.svelte';
+	import { deleteMovie } from '#lib/graphql/movies.ts';
 
 	let { data }: PageProps = $props();
 
@@ -38,7 +39,13 @@
 				<h1 class="text-3xl font-bold tracking-tight">{movie.title}</h1>
 				<div>
 					<a href="/movies/{movie.id}/edit" class="btn btn-secondary">Edit</a>
-					<DeleteMovieButton {movie} />
+					<ConfirmDeleteButton
+						title="Delete this movie?"
+						message="“{movie.title}” and its artwork will be permanently deleted. This can't be undone."
+						confirmLabel="Delete movie"
+						redirectTo="/movies"
+						onDelete={() => deleteMovie(movie.id)}
+					/>
 				</div>
 			</div>
 

@@ -1,10 +1,17 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { deleteMovie } from '#lib/graphql/movies.ts';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import { GraphQLError } from '#lib/graphql/errors.ts';
 
-	let { movie }: { movie: { id: string; title: string } } = $props();
+	type Props = {
+		title: string;
+		message: string;
+		confirmLabel: string;
+		redirectTo: string;
+		onDelete: () => Promise<unknown>;
+	};
+
+	let { title, message, confirmLabel, redirectTo, onDelete }: Props = $props();
 
 	let open = $state(false);
 	let pending = $state(false);
@@ -23,8 +30,8 @@
 		pending = true;
 		error = null;
 		try {
-			await deleteMovie(movie.id);
-			await goto('/movies');
+			await onDelete();
+			await goto(redirectTo);
 		} catch (e) {
 			error =
 				e instanceof GraphQLError
@@ -40,9 +47,9 @@
 
 <ConfirmDialog
 	{open}
-	title="Delete this movie?"
-	message="“{movie.title}” and its artwork will be permanently deleted. This can't be undone."
-	confirmLabel="Delete movie"
+	{title}
+	{message}
+	{confirmLabel}
 	{pending}
 	{error}
 	onConfirm={confirm}
