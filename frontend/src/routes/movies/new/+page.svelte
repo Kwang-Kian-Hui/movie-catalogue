@@ -27,3 +27,5 @@
 	cancelHref="/movies"
 	onSubmit={save}
 />
+
+<p class="mb-6 text-sm text-slate-600">You can add cast and crew after the movie is saved.</p>

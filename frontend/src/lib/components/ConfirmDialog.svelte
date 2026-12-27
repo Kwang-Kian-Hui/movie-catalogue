@@ -5,6 +5,7 @@
 		message: string;
 		confirmLabel: string;
 		pending?: boolean;
+		pendingLabel?: string;
 		error?: string | null;
 		onConfirm: () => void;
 		onCancel: () => void;
@@ -16,6 +17,7 @@
 		message,
 		confirmLabel,
 		pending = false,
+		pendingLabel = 'Deleting',
 		error = null,
 		onConfirm,
 		onCancel
@@ -57,7 +59,7 @@
 			Cancel
 		</button>
 		<button type="button" class="btn btn-danger" disabled={pending} onclick={onConfirm}>
-			{pending ? 'Deleting…' : confirmLabel}
+			{pending ? pendingLabel : confirmLabel}
 		</button>
 	</div>
 </dialog>

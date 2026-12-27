@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
+	import { goto, refreshAll } from '$app/navigation';
+	import CreditsManager from '#lib/components/CreditsManager.svelte';
 	import { updateMovie } from '#lib/graphql/movies.ts';
 	import MovieForm from '#lib/components/MovieForm.svelte';
 	import { toFormValues } from '#lib/movie-form.ts';
@@ -29,3 +30,11 @@
 	cancelHref="/movies/{data.movie.id}"
 	onSubmit={save}
 />
+
+<section aria-labelledby="credits-heading" class="mt-12 border-t border-slate-200 pt-8">
+	<h2 id="credits-heading" class="text-xl font-semibold">Cast and crew</h2>
+	<p class="mt-1 mb-4 text-sm text-slate-600">
+		Changes here are saved immediately. They don't depend on the Save button above.
+	</p>
+	<CreditsManager movieId={data.movie.id} credits={data.movie.credits} onChanged={refreshAll} />
+</section>
