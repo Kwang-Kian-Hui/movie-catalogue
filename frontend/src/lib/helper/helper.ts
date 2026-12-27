@@ -3,8 +3,9 @@ import type { PersonCredit } from '#lib/types/person.ts';
 import type { SearchOption, SearchResult } from '#lib/types/search.ts';
 
 export type PaginationItem = number | 'gap';
-
 export const SEARCH_MIN_LENGTH = 2;
+export const ARTWORK_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
+export const ARTWORK_MAX_MB = 5;
 
 const STATUS_LABELS: Record<MovieStatus, string> = {
 	COMING_SOON: 'Coming soon',
@@ -139,6 +140,19 @@ function sortCreditsNewestFirst(credits: PersonCredit[]): PersonCredit[] {
 	);
 }
 
+function validateArtworkFile(file: { type: string; size: number }): string | null {
+	if (!(ARTWORK_TYPES as readonly string[]).includes(file.type)) {
+		return 'Artwork must be a JPEG, PNG or WebP image.';
+	}
+	if (file.size === 0) {
+		return 'The selected file is empty.';
+	}
+	if (file.size > ARTWORK_MAX_MB * 1024 * 1024) {
+		return `Artwork must be ${ARTWORK_MAX_MB} MB or smaller.`;
+	}
+	return null;
+}
+
 export const HELPER = {
 	buildPaginationItems,
 	buildSearchHref,
@@ -152,5 +166,6 @@ export const HELPER = {
 	isSearchable,
 	normalizeSearchQuery,
 	moveActiveIndex,
-	sortCreditsNewestFirst
+	sortCreditsNewestFirst,
+	validateArtworkFile
 } as const;

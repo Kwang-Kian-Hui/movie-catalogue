@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HELPER } from './helper';
+import { ARTWORK_MAX_MB, HELPER } from './helper';
 import type { MovieCredit } from '#lib/types/movie.ts';
 import type { SearchResult } from '#lib/types/search.ts';
 import type { PersonCredit } from '#lib/types/person.ts';
@@ -271,5 +271,41 @@ describe('HELPER.sortCreditsNewestFirst', () => {
 		HELPER.sortCreditsNewestFirst(credits);
 
 		expect(credits.map((credit) => credit.movie.id)).toEqual(['a', 'b']);
+	});
+});
+
+describe('HELPER.validateArtworkFile', () => {
+	it('should accept a supported image under the size limit', () => {
+		expect(HELPER.validateArtworkFile({ type: 'image/png', size: 1024 })).toBeNull();
+	});
+
+	it.each(['image/jpeg', 'image/png', 'image/webp'])('should accept %s', (type) => {
+		expect(HELPER.validateArtworkFile({ type, size: 10 })).toBeNull();
+	});
+
+	it('should reject an unsupported type', () => {
+		expect(HELPER.validateArtworkFile({ type: 'image/gif', size: 10 })).toMatch(
+			/JPEG, PNG or WebP/
+		);
+	});
+
+	it('should reject a file with no type', () => {
+		expect(HELPER.validateArtworkFile({ type: '', size: 10 })).not.toBeNull();
+	});
+
+	it('should reject an empty file', () => {
+		expect(HELPER.validateArtworkFile({ type: 'image/png', size: 0 })).toMatch(/empty/);
+	});
+
+	it('should accept a file exactly at the size limit', () => {
+		const size = ARTWORK_MAX_MB * 1024 * 1024;
+
+		expect(HELPER.validateArtworkFile({ type: 'image/png', size })).toBeNull();
+	});
+
+	it('should reject a file one byte over the size limit', () => {
+		const size = ARTWORK_MAX_MB * 1024 * 1024 + 1;
+
+		expect(HELPER.validateArtworkFile({ type: 'image/png', size })).toMatch(/smaller/);
 	});
 });
